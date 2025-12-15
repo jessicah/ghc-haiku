@@ -1400,6 +1400,11 @@ simplCoercionF env co cont
 
 simplCoercion :: SimplEnv -> InCoercion -> SimplM OutCoercion
 simplCoercion env co
+  = do { let out_co = substCo env co
+       ; seqCo out_co `seq` return out_co }
+
+{-    Old code where we did some coercion optimisation
+
   = seqCo opt_co `seq` return opt_co
   where
     -- See Note [Optimising coercions]
@@ -1411,8 +1416,8 @@ simplCoercion env co
     opts  = seOptCoercionOpts env
     subst_only = isEmptyTvSubst subst || reSimplifying env
 
-{- Note [Optimising coercions]
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Note [Optimising coercions]
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
 Some programs have very big coercions and we'd like to avoid repeatedly
 re-optimising them:
 
@@ -1435,7 +1440,6 @@ re-optimising them:
   risks non-linear behaviour.  See Note [Inline depth] in GHC.Core.Opt.Simplify.Env.
 
   But if the inlining did a type substitution maybe we should re-optimise?
-
 
 -}
 
@@ -1608,15 +1612,15 @@ rebuild_go env expr cont
     case cont of
       Stop {}          -> return (emptyFloats env, expr)
       TickIt t cont    -> rebuild_go env (mkTick t expr) cont
-      CastIt { sc_co = co, sc_opt = opt, sc_cont = cont }
-        | isReflexiveCo co'  -- Worth trying this because casts can
-                             -- get stacked up by simplCast
+      CastIt { sc_co = co, sc_cont = cont }
+        | isReflexiveCoIgnoringMultiplicity co
+          -- isReflexiveCo: see Note [Coercion optimisation]
+          --                in GHc.Core.Coercion.Opt
         -> rebuild_go env expr cont
+
         | otherwise
-        -> rebuild_go env (mkCast expr co') cont
+        -> rebuild_go env (mkCast expr co) cont
            -- NB: mkCast implements the (Coercion co |> g) optimisation
-        where
-          co' = optOutCoercion env co opt
 
       Select { sc_bndr = bndr, sc_alts = alts, sc_env = se, sc_cont = cont }
         -> rebuildCase (mkAltEnv env se) expr bndr alts cont
@@ -1719,34 +1723,6 @@ isReflexiveCo
 In investigating this I saw missed opportunities for on-the-fly
 coercion shrinkage. See #15090.
 
-Note [Avoid re-simplifying coercions]
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-In some benchmarks (with deeply nested cases) we successively push
-casts onto the SimplCont.  We don't want to call the coercion optimiser
-on each successive composition -- that's at least quadratic.  So:
-
-* The CastIt constructor in SimplCont has a `sc_opt :: Bool` flag to
-  record whether the coercion optimiser has been applied to the coercion.
-
-* In `simplCast`, when we see (Cast e co), we simplify `co` to get
-  an OutCoercion, and built a CastIt with sc_opt=True.
-
-  Actually not quite: if we are simplifying the result of inlining an
-  unfolding (seInlineDepth > 0), then instead of /optimising/ it again,
-  just /substitute/ which is cheaper.  See `simplCoercion`.
-
-* In `pushCast` if we combine this new coercion with an existing once,
-  we build a CastIt for (co1 ; co2) with sc_opt=False.
-
-* When unpacking a CastIt, in `rebuild`, we optimise the (presumably
-  composed) coercion if sc_opt=False; this is done by `optOutCoercion`.
-
-* When duplicating a continuation in `mkDupableContWithDmds`, before
-  duplicating a CastIt, optimise the coercion. Otherwise we'll end up
-  optimising it separately in the duplicate copies.
-
-* See also Note [The sc_cast field of ApplyToVal].
-
 Note [The sc_cast field of ApplyToVal]
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 In the `ApplyToVal` case of `pushCast` we want to push an `OutCoercion` into the
@@ -1762,16 +1738,6 @@ But we /also/ sometimes want to substitute that argument for a lambda-binder, in
 appropriately when /applying/ the substitution in `simplInId`.
 -}
 
-
-optOutCoercion :: SimplEnvIS -> OutCoercion -> Bool -> OutCoercion
--- See Note [Avoid re-simplifying coercions]
-optOutCoercion env co already_optimised
-  | already_optimised = co  -- See Note [Avoid re-simplifying coercions]
-  | otherwise         = optCoercion opts empty_subst co
-  where
-    empty_subst = mkEmptySubst (seInScope env)
-    opts = seOptCoercionOpts env
-
 addCastMCo :: MOutCoercion -> SimplCont -> SimplCont
 -- Simpler, non-monadic version of pushCastMCo when we are certain that
 -- the cast should be at the top; i.e. cont is Stop or StrictArg
@@ -1784,21 +1750,18 @@ pushCastMCo env  (MCo co) cont = pushCast env co cont
 
 pushCast :: SimplEnv -> OutCoercion -> SimplCont -> SimplM SimplCont
 pushCast env co cont
-  = go co True cont
+  = go co cont
   where
-
     -- ToDo:   pushCast Refl (ApplylToVal arg1 (ApplyToVal arg2 ...))
     --         will do lots of unnecessary work.
     go :: OutCoercion -> Bool -> SimplCont -> SimplM SimplCont
-    go co1 _ (CastIt { sc_co = co2, sc_cont = cont })  -- See Note [Optimising reflexivity]
-      = go (mkTransCo co1 co2) False cont
-                  -- False: (mkTransCo co1 co2) is not fully optimised
-                  -- See Note [Avoid re-simplifying coercions]
+    go co1 (CastIt { sc_co = co2, sc_cont = cont })  -- See Note [Optimising reflexivity]
+      = go (mkTransCo co1 co2) cont
 
-    go co co_is_opt (ApplyToTy { sc_arg_ty = arg_ty, sc_cont = tail })
+    go co (ApplyToTy { sc_arg_ty = arg_ty, sc_cont = tail })
       | Just (tyL, arg_ty', m_co') <- pushCoTyArg co arg_ty
       = {-#SCC "addCoerce-pushCoTyArg" #-}
-        do { tail' <- go_mco m_co' co_is_opt tail
+        do { tail' <- go_mco m_co' tail
            ; return (ApplyToTy { sc_arg_ty  = arg_ty'
                                , sc_cont    = tail'
                                , sc_hole_ty = tyL }) }
@@ -1809,15 +1772,11 @@ pushCast env co cont
     -- where   co :: (s1->s2) ~ (t1->t2)
     --         co1 :: t1 ~ s1
     --         co2 :: s2 ~ t2
-    go co co_is_opt cont@(ApplyToVal { sc_arg = arg, sc_env = arg_se
-                                     , sc_cast = arg_mco, sc_cont = tail })
-      | not co_is_opt
-      = -- pushCoValArg duplicates the coercion, so optimise first
-        go (optOutCoercion (zapSubstEnv env) co co_is_opt) True cont
-
+    go co cont@(ApplyToVal { sc_arg = arg, sc_env = arg_se
+                           , sc_cast = arg_mco, sc_cont = tail })
       | Just (tyL, m_co1, m_co2) <- pushCoValArg co
       = {-#SCC "addCoerce-pushCoValArg" #-}
-        do { tail' <- go_mco m_co2 True tail
+        do { tail' <- go_mco m_co2 tail
              -- Dealing with m_co1 is the entire reason for the sc_cast field
              -- of ApplyToVal; see Note [The sc_cast field of ApplyToVal]
            ; return (ApplyToVal { sc_arg  = arg
@@ -1826,11 +1785,11 @@ pushCast env co cont
                                 , sc_cont = tail'
                                 , sc_hole_ty = tyL }) }
 
-    go co co_is_opt cont
+    go co cont
       | isReflCo co = return cont  -- Having this at the end makes a huge
                                    -- difference in T12227, for some reason
                                    -- See Note [Optimising reflexivity]
-      | otherwise = return (CastIt { sc_co = co, sc_opt = co_is_opt, sc_cont = cont })
+      | otherwise = return (CastIt { sc_co = co, sc_cont = cont })
 
         -- If the first parameter is MRefl, then simplifying revealed a
         -- reflexive coercion. Omit.
@@ -4110,11 +4069,9 @@ mkDupableContWithDmds env _ cont
 
 mkDupableContWithDmds _ _ (Stop {}) = panic "mkDupableCont"     -- Handled by previous eqn
 
-mkDupableContWithDmds env dmds (CastIt { sc_co = co, sc_opt = opt, sc_cont = cont })
+mkDupableContWithDmds env dmds (CastIt { sc_co = co, sc_cont = cont })
   = do  { (floats, cont') <- mkDupableContWithDmds env dmds cont
-        ; return (floats, CastIt { sc_co = optOutCoercion env co opt
-                                 , sc_opt = True, sc_cont = cont' }) }
-                 -- optOutCoercion: see Note [Avoid re-simplifying coercions]
+        ; return (floats, CastIt { sc_co = co, sc_cont = cont' }) }
 
 -- Duplicating ticks for now, not sure if this is good or not
 mkDupableContWithDmds env dmds (TickIt t cont)
