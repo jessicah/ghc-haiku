@@ -752,15 +752,12 @@ prepareBinding env top_lvl is_rec strict_bind bndr rhs_floats rhs
        ; let all_floats = rhs_floats1 `addLetFloats` anf_floats
        ; if doFloatFromRhs (seFloatEnable env) top_lvl is_rec strict_bind all_floats rhs2
          then -- Float!
-              simplTrace "prepareBinding:yes" (ppr all_floats $$ text "rhs" <+> ppr rhs2) $
               do { tick LetFloatFromLet
                  ; return (all_floats, rhs2) }
 
          else -- Abandon floating altogether; revert to original rhs
               -- Since we have already built rhs1, we just need to add
               -- rhs_floats1 to it
-              simplTrace "prepareBinding:no" (vcat [ ppr all_floats
-                                                   , text "rhs" <+> ppr rhs2 ]) $
               return (emptyFloats env, wrapFloats rhs_floats1 rhs1) }
 
 {- Note [prepareRhs]
@@ -1435,7 +1432,7 @@ simplCoercionF env co cont
 
 simplCoercion :: SimplEnv -> InCoercion -> SimplM OutCoercion
 simplCoercion env co
-  = do { let out_co = substCo env co
+  = do { let out_co = optCoRefl (substCo env co)
        ; seqCo out_co `seq` return out_co }
 
 {-    Old code where we did some coercion optimisation
@@ -1886,40 +1883,6 @@ simpl_lam env bndr body (ApplyToTy { sc_arg_ty = arg_ty, sc_cont = cont })
   = do { tick (BetaReduction bndr)
        ; simplLam (extendTvSubst env bndr arg_ty) body cont }
 
-{- Next case handles this
--- Coercion beta-reduction
-<<<<<<< HEAD
-simpl_lam env bndr body (ApplyToVal { sc_arg = Coercion arg_co, sc_env = arg_se
-                                    , sc_cast = arg_mco, sc_cont = cont })
-  | let arg_co' = case arg_se of
-                     Simplified {}       -> arg_co
-                     UnSimplified arg_se -> substCo (arg_se `setInScopeFromE` env) arg_co
-  , Just final_arg_co <- case mco of  -- C.f. GHC.Core.Utils.mkCast
-                           MRefl -> Just arg_co'
-                           MCo co' | isEqPred (coercionRKind co')
-                                   -> Just (mkCoCast arg_co' co')
-                                   | otherwise
-                                   -> Nothing
-  = assertPpr (isCoVar bndr) (ppr bndr) $
-    do { tick (BetaReduction bndr)
-       ; simplLam (extendCvSubst env bndr arg_co') body cont }
--}
-||||||| constructed merge base
-simpl_lam env bndr body (ApplyToVal { sc_arg = Coercion arg_co, sc_env = arg_se
-                                    , sc_cont = cont })
-  = assertPpr (isCoVar bndr) (ppr bndr) $
-    do { tick (BetaReduction bndr)
-       ; let arg_co' = substCo (arg_se `setInScopeFromE` env) arg_co
-       ; simplLam (extendCvSubst env bndr arg_co') body cont }
-=======
--- simpl_lam env bndr body (ApplyToVal { sc_arg = Coercion arg_co, sc_env = arg_se
---                                    , sc_cont = cont })
---  = assertPpr (isCoVar bndr) (ppr bndr) $
---    do { tick (BetaReduction bndr)
---       ; let arg_co' = substCo (arg_se `setInScopeFromE` env) arg_co
---       ; simplLam (extendCvSubst env bndr arg_co') body cont }
->>>>>>> Serious attempt to avoid duplicating large coercions
-
 -- Value beta-reduction
 -- This works for /coercion/ lambdas too
 simpl_lam env bndr body (ApplyToVal { sc_arg = arg, sc_env = arg_se
@@ -1929,27 +1892,11 @@ simpl_lam env bndr body (ApplyToVal { sc_arg = arg, sc_env = arg_se
   , not (needsCaseBindingL arg_levity arg)
               -- Ok to test arg::InExpr in needsCaseBinding because
               -- exprOkForSpeculation is stable under simplification
-<<<<<<< HEAD
   = simplTrace "SimplBindr:inline-uncond3"
          (ppr bndr <+> text ":=" <+> ppr arg) $
     do { tick (BetaReduction bndr)
        ; tick (PreInlineUnconditionally bndr)
        ; simplLam env' body cont }
-||||||| constructed merge base
-            , not ( isSimplified dup &&  -- See (SR2) in Note [Avoiding simplifying repeatedly]
-                    not (exprIsTrivial arg) &&
-                    not (isDeadOcc (idOccInfo bndr)) )
-            -> do { simplTrace "SimplBindr:inline-uncond3" (ppr bndr <+> text ":=" <+> ppr arg $$ ppr (seIdSubst env)) $
-                    tick (PreInlineUnconditionally bndr)
-                  ; simplLam env' body cont }
-=======
-            , not ( isSimplified dup &&  -- See (SR2) in Note [Avoiding simplifying repeatedly]
-                    not (exprIsTrivial arg) &&
-                    not (isDeadOcc (idOccInfo bndr)) )
-            -> do { simplTrace "SimplBindr:inline-uncond3" (ppr bndr <+> text ":=" <+> ppr arg) $
-                    tick (PreInlineUnconditionally bndr)
-                  ; simplLam env' body cont }
->>>>>>> Serious attempt to avoid duplicating large coercions
 
   | otherwise
   = do { tick (BetaReduction bndr)
