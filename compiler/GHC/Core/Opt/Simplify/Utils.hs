@@ -1593,8 +1593,8 @@ preInlineUnconditionally
     :: SimplEnv -> TopLevelFlag -> InId
     -> StaticEnv -> CoreExpr -> MOutCoercion  -- The argument
     -> Maybe SimplEnv       -- Returned env has extended substitution
--- Precondition: rhs satisfies the let-can-float invariant
--- See Note [Core let-can-float invariant] in GHC.Core
+-- Precondition: rhs satisfies Note [Nested binding invariants]
+-- See Note [Nested binding invariants] in GHC.Core
 -- Reason: we don't want to inline single uses, or discard dead bindings,
 --         for unlifted, side-effect-ful bindings
 preInlineUnconditionally env top_lvl bndr rhs_se rhs rhs_mco
@@ -1762,8 +1762,7 @@ postInlineUnconditionally
     -> InId -> OutId    -- The binder (*not* a CoVar), including its unfolding
     -> OutExpr
     -> Bool
--- Precondition: rhs satisfies the let-can-float invariant
--- See Note [Core let-can-float invariant] in GHC.Core
+-- Precondition: rhs satisfies Note [Nested binding invariants] in GHC.Core
 -- Reason: we don't want to inline single uses, or discard dead bindings,
 --         for unlifted, side-effect-ful bindings
 postInlineUnconditionally env bind_cxt old_bndr bndr rhs
