@@ -1432,7 +1432,8 @@ simplCoercionF env co cont
 
 simplCoercion :: SimplEnv -> InCoercion -> SimplM OutCoercion
 simplCoercion env co
-  = do { let out_co = optCoRefl (getTCvSubst env) co
+  = do { let out_co = -- optCoRefl (getTCvSubst env) co
+                      substCo env co
        ; seqCo out_co `seq` return out_co }
 
 {-    Old code where we did some coercion optimisation
