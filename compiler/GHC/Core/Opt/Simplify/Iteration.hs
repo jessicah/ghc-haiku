@@ -1433,19 +1433,20 @@ simplCoercionF env co cont
 simplCoercion :: SimplEnv -> InCoercion -> SimplM OutCoercion
 simplCoercion env co
   = do { let out_co | sm_opt_refl_co mode
-                    , not (isEmptyTCvSubst subst) || initial_phase
-                    = optCoRefl (sm_check_opt_co mode) subst co
-                    | otherwise
-                    = substCo env co
-             subst = getTCvSubst env
-             initial_phase = case sePhase env of
-                               SimplPhase InitialPhase -> True
-                               _ -> False
+                    = if isEmptyTCvSubst subst
+                      then co
+                      else optCoRefl chk_opts subst co
+                    | otherwise  -- substCo also has a shortcut
+                                 -- when substitution is empty
+                    = Coercion.substCo subst co
 
        ; seqCo out_co `seq`
          return out_co }
   where
-    mode = seMode env
+    mode     = seMode env
+    chk_opts = sm_check_opt_co mode
+    subst    = getTCvSubst env
+
 
 {-    Old code where we did some coercion optimisation
 
