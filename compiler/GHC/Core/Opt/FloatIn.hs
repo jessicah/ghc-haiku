@@ -861,7 +861,9 @@ floatIsDupable :: Platform -> FloatBind -> Bool
 floatIsDupable platform (FloatCase scrut _ _ _) = exprIsDupable platform scrut
 floatIsDupable platform (FloatLet (Rec prs))    = all (exprIsDupable platform . snd) prs
 floatIsDupable platform (FloatLet (NonRec _ r)) = exprIsDupable platform r
+floatIsDupable _        (FloatTick {})          = True
 
 floatIsCase :: FloatBind -> Bool
 floatIsCase (FloatCase {}) = True
 floatIsCase (FloatLet {})  = False
+floatIsCase (FloatTick {}) = False
