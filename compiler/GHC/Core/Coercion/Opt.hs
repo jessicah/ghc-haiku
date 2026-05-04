@@ -2,7 +2,7 @@
 {-# LANGUAGE CPP #-}
 
 module GHC.Core.Coercion.Opt
-   ( optCoProgram, optCoRefl, optCoercion, optTransCo
+   ( optCoProgram, optCoRefl, optTransCo
    )
 where
 
@@ -198,7 +198,7 @@ We use the following invariants:
 
 optTransCo :: HasDebugCallStack => InScopeSet
            -> NormalCo -> NormalCo -> NormalCo
-optTransCo opts in_scope co1 co2
+optTransCo in_scope co1 co2
   = opt_trans in_scope co1 co2
 
 optCoProgram :: Bool   -- True <=> do extra checks/tracking

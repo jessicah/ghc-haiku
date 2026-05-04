@@ -26,11 +26,10 @@ import GHC.Core.Make hiding( wrapFloats )
 import qualified GHC.Core.Make
 import GHC.Core.Coercion hiding ( substCo, substCoVar )
 import qualified GHC.Core.Coercion as Coercion
+import GHC.Core.Coercion.Opt( optCoRefl )
 import GHC.Core.Reduction
-import GHC.Core.Coercion.Opt    ( optCoercion )
 import GHC.Core.Type hiding ( substCo, substTy, substTyVar, extendTvSubst, extendCvSubst )
 import GHC.Core.TyCo.Compare( eqType )
-import GHC.Core.TyCo.Subst( isEmptyTvSubst )
 import GHC.Core.FamInstEnv      ( FamInstEnv, topNormaliseType_maybe )
 import GHC.Core.DataCon
 import GHC.Core.Ppr     ( pprCoreExpr )
@@ -1787,19 +1786,19 @@ addCastMCo :: MOutCoercion -> SimplCont -> SimplCont
 -- Simpler, non-monadic version of pushCastMCo when we are certain that
 -- the cast should be at the top; i.e. cont is Stop or StrictArg
 addCastMCo MRefl    cont = cont
-addCastMCo (MCo co) cont = CastIt { sc_co = co, sc_opt = False, sc_cont = cont }
+addCastMCo (MCo co) cont = CastIt { sc_co = co, sc_cont = cont }
 
 pushCastMCo :: SimplEnv -> MOutCoercion -> SimplCont -> SimplM SimplCont
 pushCastMCo _env MRefl    cont = return cont
 pushCastMCo env  (MCo co) cont = pushCast env co cont
 
 pushCast :: SimplEnv -> OutCoercion -> SimplCont -> SimplM SimplCont
-pushCast env co cont
+pushCast _env co cont
   = go co cont
   where
     -- ToDo:   pushCast Refl (ApplylToVal arg1 (ApplyToVal arg2 ...))
     --         will do lots of unnecessary work.
-    go :: OutCoercion -> Bool -> SimplCont -> SimplM SimplCont
+    go :: OutCoercion -> SimplCont -> SimplM SimplCont
     go co1 (CastIt { sc_co = co2, sc_cont = cont })  -- See Note [Optimising reflexivity]
       = go (mkTransCo co1 co2) cont
 
@@ -1817,8 +1816,8 @@ pushCast env co cont
     -- where   co :: (s1->s2) ~ (t1->t2)
     --         co1 :: t1 ~ s1
     --         co2 :: s2 ~ t2
-    go co cont@(ApplyToVal { sc_arg = arg, sc_env = arg_se
-                           , sc_cast = arg_mco, sc_cont = tail })
+    go co (ApplyToVal { sc_arg = arg, sc_env = arg_se
+                      , sc_cast = arg_mco, sc_cont = tail })
       | Just (tyL, m_co1, m_co2) <- pushCoValArg co
       = {-#SCC "addCoerce-pushCoValArg" #-}
         do { tail' <- go_mco m_co2 tail
@@ -1838,9 +1837,9 @@ pushCast env co cont
 
         -- If the first parameter is MRefl, then simplifying revealed a
         -- reflexive coercion. Omit.
-    go_mco :: MOutCoercion -> Bool -> SimplCont -> SimplM SimplCont
-    go_mco MRefl    _   cont = return cont
-    go_mco (MCo co) opt cont = go co opt cont
+    go_mco :: MOutCoercion -> SimplCont -> SimplM SimplCont
+    go_mco MRefl    cont = return cont
+    go_mco (MCo co) cont = go co cont
 
 simplArg :: SimplEnvIS              -- ^ Used only for its InScopeSet
          -> Maybe ArgInfo           -- ^ Just <=> This arg `ai` occurs in an app

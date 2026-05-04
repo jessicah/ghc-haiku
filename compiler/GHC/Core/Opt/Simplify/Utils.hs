@@ -60,7 +60,8 @@ import GHC.Core.Opt.Arity
 import GHC.Core.Unfold
 import GHC.Core.Unfold.Make
 import GHC.Core.Opt.Simplify.Monad
-import GHC.Core.Type     hiding( substTy, extendCvSubst )
+import GHC.Core.Type     hiding( substCo, substTy, extendCvSubst )
+import qualified GHC.Core.Type
 import GHC.Core.Coercion hiding( substCo )
 import GHC.Core.DataCon ( dataConWorkId, isNullaryRepDataCon )
 import GHC.Core.Multiplicity
@@ -1627,8 +1628,10 @@ preInlineUnconditionally env top_lvl bndr rhs_se rhs rhs_mco
         case rhs_se of
           Simplified {} -> case rhs_mco of
                               MRefl -> rhs_co
-                              MCo co1 -> mkCastCo co co1
-          UnSimplified rhs_env -> substCo (getFullSubst (seInScope env) rhs_env) rhs_co
+                              MCo co1 -> mkCoCast rhs_co co1
+          UnSimplified rhs_env -> GHC.Core.Type.substCo subst rhs_co
+             where
+               subst = getFullSubst (seInScope env) rhs_env
 
       | otherwise
       = assertPpr (not (isCoVar bndr)) (ppr bndr <+> ppr inl_rhs) $

@@ -901,7 +901,7 @@ lintCoreExpr (Tick tickish expr)
 lintCoreExpr (Let (NonRec tv (Type ty)) body)
   | isTyVar tv
   = do  { lintType ty
-        ; lintTyCoBndr tv              $
+        ; lintTyVarBndr tv              $
     do  { addLoc (RhsOf tv)     $ lintTyKind tv ty
         ; addLoc (BodyOfLet tv) $ lintCoreExpr body } }
 
@@ -1787,8 +1787,7 @@ lintBinder site var linterF
   | isTyVar var = lintTyVarBndr var linterF
   | otherwise   = lintIdBndr NotTopLevel site var linterF
 
-lintTyCoBndr :: HasDebugCallStack => InTyCoVar
-                                  -> (OutTyCoVar -> LintM a) -> LintM a
+lintTyCoBndr :: HasDebugCallStack => InTyCoVar -> LintM a -> LintM a
 lintTyCoBndr var linterF
   | isTyVar var = lintTyVarBndr var linterF
   | otherwise   = lintIdBndr NotTopLevel LambdaBind var linterF
@@ -1801,9 +1800,9 @@ lintTyVarBndr tcv thing_inside
        ; lintType tcv_type
 
          -- See (FORALL1) in GHC.Core.Type
-       ; lintL (isLiftedTypeKind tcv_kind') $
+       ; lintL (isLiftedTypeKind tcv_kind) $
               hang (text "TyVar whose kind does not have kind Type:")
-                 2 (ppr tcv <+> dcolon <+> ppr tcv_type' <+> dcolon <+> ppr tcv_kind')
+                 2 (ppr tcv <+> dcolon <+> ppr tcv_type <+> dcolon <+> ppr tcv_kind)
 
        ; addInScopeTyCoVar tcv thing_inside }
 

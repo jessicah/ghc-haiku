@@ -26,7 +26,7 @@ import GHC.Core.Subst
 import GHC.Core.Utils
 import GHC.Core.FVs
 import GHC.Core.Unfold
-import GHC.Core.TyCo.Compare( eqTypeIgnoringMultiplicity )
+-- import GHC.Core.TyCo.Compare( eqTypeIgnoringMultiplicity )
 import GHC.Core.Unfold.Make
 import GHC.Core.Make
 import GHC.Core.Opt.OccurAnal( occurAnalyseExpr, occurAnalysePgm, zapLambdaBndrs )
@@ -35,7 +35,7 @@ import GHC.Core.Type hiding ( substTy, extendTvSubst, extendCvSubst, extendTvSub
                             , isInScope, substTyVarBndr, cloneTyVarBndr )
 import GHC.Core.Predicate( isCoVarType )
 import GHC.Core.Coercion hiding ( substCo, substCoVarBndr )
-import GHC.Core.Coercion.Opt( optCoRefl )
+import GHC.Core.Coercion.Opt( optCoRefl, optTransCo )
 
 import GHC.Types.Literal
 import GHC.Types.Id
@@ -474,16 +474,17 @@ add_cast env co1 as
   = as
   | otherwise
   = case as of
-      -- ToDo: it seems overkill to both to eqType and optTransCo
-      CastIt co2 ty2 : rest
-        | ty2 `eqTypeIgnoringMultiplicity` coercionLKind opt_co1
-                    -> rest
-        | otherwise -> CastIt (optTransCo opts in_scope opt_co1 co2):rest
-      _             -> CastIt opt_co1 (coercionRKind opt_co1) : as
+      CastIt co2 _ : rest
+-- ToDo: get rid of the type field in CastIt?
+--        | ty2 `eqTypeIgnoringMultiplicity` coercionLKind opt_co1
+--                    -> rest
+-- ToDo: do we want to call optTransCo here?
+        | otherwise -> CastIt (optTransCo in_scope opt_co1 co2) tyR : rest
+      _             -> CastIt opt_co1 tyR : as
   where
-    opts     = so_co_opts (soe_opts env)
     in_scope = soeInScope env
     opt_co1 = simple_opt_co env co1
+    tyR     = coercionRKind opt_co1
 
 rebuild_app :: HasDebugCallStack
             => SimpleOptEnv -> OutExpr -> [SimpleContItem] -> OutExpr
@@ -492,7 +493,7 @@ rebuild_app env fun args = foldl mk_app fun args
     in_scope = soeInScope env
     mk_app out_fun = \case
       ApplyToArg arg -> App out_fun (simple_opt_clo in_scope arg)
-      CastIt co _    -> mkCast out_fun co
+      CastIt co _    -> mk_cast out_fun co
 
 mk_cast :: CoreExpr -> CoercionR -> CoreExpr
 -- Does a full reflexivity check, unlike GHC.Core.Utils.mkCast,
