@@ -266,7 +266,11 @@ generateRules = do
                 Stage1 -> get_pkg_db Stage1
                 Stage2 -> get_pkg_db Stage1
                 Stage3 -> get_pkg_db Stage2
-            go (generateSettings out True pkgDb) out
+            -- addTrailingPathSeparator needed: makeRelativeNoSysLink uses
+            -- splitPath where "lib" and "lib/" are distinct components.
+            let lib_topDir = addTrailingPathSeparator prefix
+                relPkgDb = makeRelativeNoSysLink lib_topDir pkgDb
+            go (generateSettings out True relPkgDb) out
         (prefix -/- "targets" -/- "default.target") %> \out -> go (show <$> expr getTargetTarget) out
 
   where
@@ -470,11 +474,12 @@ ghcWrapper stage  = do
 
 -- | Generate settings file, optionally including @LibDir@.
 --
--- @pkgDb@: absolute path to the package DB for the @"Relative Global Package
--- DB"@ setting. Callers determine the correct path (in-tree or bindist). For
+-- @rel_pkg_db@: package DB path relative to the lib dir (e.g.
+-- "package.conf.d"). Callers supply the correct relative path. For bindists
+-- the layout is known statically; for in-tree builds callers compute it. For
 -- bindists, we omit @LibDir@ so it defaults to @topDir@ at runtime.
 generateSettings :: FilePath -> Bool -> FilePath -> Expr String
-generateSettings settingsFile includeLibDir package_db_path = do
+generateSettings settingsFile includeLibDir rel_pkg_db = do
     ctx <- getContext
     stage <- getStage
 
@@ -486,12 +491,13 @@ generateSettings settingsFile includeLibDir package_db_path = do
         Stage2 -> pkgUnitId Stage1 base
         Stage3 -> pkgUnitId Stage2 base
 
-    let rel_pkg_db = makeRelativeNoSysLink (dropFileName settingsFile) package_db_path
-        -- E.g. the Stage2 compiler lives in _build/stage1
+    let -- E.g. the Stage2 compiler lives in _build/stage1
         -- So, we need to decrement the stage to get the correct directory
         stage_dir_stage = predStage stage
 
-    lib_topDir :: FilePath <- expr $ stageLibPath stage_dir_stage
+    -- addTrailingPathSeparator is needed because makeRelativeNoSysLink uses
+    -- splitPath internally, where "lib" and "lib/" are distinct components.
+    lib_topDir :: FilePath <- expr $ addTrailingPathSeparator <$> stageLibPath stage_dir_stage
     let rel_lib_topDir = makeRelativeNoSysLink (dropFileName settingsFile) lib_topDir
 
     settings <- traverse sequence $

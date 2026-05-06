@@ -118,12 +118,6 @@ initSettings top_dir = do
                           then ["-fwrapv", "-fno-builtin"]
                           else []
 
-  -- The package database is either a relative path to the location of the settings file
-  -- OR an absolute path.
-  -- In case the path is absolute then top_dir </> abs_path == abs_path
-  --         the path is relative then top_dir </> rel_path == top_dir </> rel_path
-  globalpkgdb_path <- installed <$> getSetting "Relative Global Package DB"
-
   let ghc_usage_msg_path  = installed "ghc-usage.txt"
       ghci_usage_msg_path = installed "ghci-usage.txt"
 
@@ -156,6 +150,11 @@ initSettings top_dir = do
   -- interpreted relative to topDir.
   let lib_dir = installed $ fromRight "." $
                   getRawFilePathSetting top_dir settingsFile mySettings "LibDir"
+
+  -- The package database is either a relative path to lib_dir OR an absolute path.
+  -- In case the path is absolute then lib_dir </> abs_path == abs_path
+  --         the path is relative then lib_dir </> rel_path == lib_dir </> rel_path
+  globalpkgdb_path <- (lib_dir </>) <$> getSetting "Relative Global Package DB"
 
   return $ Settings
     { sGhcNameVersion = GhcNameVersion

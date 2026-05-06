@@ -222,11 +222,12 @@ bindistRules = do
 
       -- Regenerate settings file without LibDir. For bindists, LibDir should
       -- be derived from topdir at runtime such that the GHC binary is
-      -- relocatable.
+      -- relocatable. The package DB is always at "package.conf.d" relative to
+      -- the lib dir, matching the known bindist layout.
         let bindistSettings = bindistFilesDir -/- "lib" -/- "settings"
             bindistContext = vanillaContext Stage1 compiler
         bindistSettingsContent <- interpretInContext bindistContext $
-            generateSettings bindistSettings False (bindistFilesDir -/- "lib" -/- "package.conf.d")
+            generateSettings bindistSettings False "package.conf.d"
         writeFile' bindistSettings bindistSettingsContent
 
         copyDirectory (rtsIncludeDir)         bindistFilesDir
