@@ -66,6 +66,7 @@ module GHC.Internal.Types (
         -- * Runtime type representation
         Module(..), TrName(..), TyCon(..), TypeLitSort(..),
         KindRep(..), KindBndr,
+        krepStar, krepStarArr, krepStarArrStarArr, krepConstraint,
 
         -- * Unboxed tuples
         Unit#,
@@ -897,9 +898,10 @@ type KindBndr = Int
 -- See Note [Representing TyCon kinds: KindRep] in GHC.Tc.Instance.Typeable.
 data KindRep = KindRepTyConApp TyCon [KindRep]
              | KindRepVar !KindBndr
-             | KindRepApp KindRep KindRep
-             | KindRepFun KindRep KindRep
-             | KindRepTYPE !RuntimeRep
+             | KindRepApp KindRep KindRep   -- The kind (k1 k2)
+             | KindRepFun KindRep KindRep   -- The kind k1->k2
+             | KindRepType                  -- The kind Type
+             | KindRepConstraint            -- The kind Constraint
              | KindRepTypeLitS TypeLitSort Addr#
              | KindRepTypeLitD TypeLitSort [Char]
 
@@ -914,6 +916,14 @@ data TyCon = TyCon Word64#    -- ^ Fingerprint (high)
                    TrName     -- ^ Type constructor name
                    Int#       -- ^ How many kind variables do we accept?
                    KindRep    -- ^ A representation of the type's kind
+
+-- Common kind reps, to share
+-- See Note [Grand plan for Typeable] (GPT6)
+krepStar, krepStarArr, krepStarArrStarArr, krepConstraint :: KindRep
+krepStar           = KindRepType
+krepStarArr        = KindRepFun krepStar krepStar
+krepStarArrStarArr = KindRepFun krepStar krepStarArr
+krepConstraint     = KindRepConstraint
 
 {- *********************************************************************
 *                                                                      *

@@ -171,7 +171,8 @@ rnfKindRep (KindRepTyConApp tc args) = rnfTyCon tc `seq` rnfList rnfKindRep args
 rnfKindRep (KindRepVar _)   = ()
 rnfKindRep (KindRepApp a b) = rnfKindRep a `seq` rnfKindRep b
 rnfKindRep (KindRepFun a b) = rnfKindRep a `seq` rnfKindRep b
-rnfKindRep (KindRepTYPE rr) = rnfRuntimeRep rr
+rnfKindRep KindRepType           = ()
+rnfKindRep KindRepConstraint     = ()
 rnfKindRep (KindRepTypeLitS _ _) = ()
 rnfKindRep (KindRepTypeLitD _ t) = rnfString t
 
@@ -615,11 +616,14 @@ someTypeRepTyCon :: SomeTypeRep -> TyCon
 someTypeRepTyCon (SomeTypeRep t) = typeRepTyCon t
 
 -- | Observe the type constructor of a type representation
+-- E.g typeRepTyCon (T a b)  = T
+--     typeRepTyCon (a -> b) = tyConFun
+--     typeRepTyCon Type     = tyConTYPE
 typeRepTyCon :: TypeRep a -> TyCon
-typeRepTyCon TrType = tyConTYPE
+typeRepTyCon TrType                   = tyConTYPE
 typeRepTyCon (TrTyCon {trTyCon = tc}) = tc
 typeRepTyCon (TrApp {trAppFun = a})   = typeRepTyCon a
-typeRepTyCon (TrFun {})               = typeRepTyCon $ typeRep @(->)
+typeRepTyCon (TrFun {})               = funTyCon
 
 -- | Type equality
 --
@@ -693,9 +697,13 @@ tyConKind (TyCon _ _ _ _ nKindVars# kindRep) kindVars =
     in instantiateKindRep kindVarsArr kindRep
 
 instantiateKindRep :: A.Array KindBndr SomeTypeRep -> KindRep -> SomeTypeRep
+-- This function is THE principal consumer of KindRep
 instantiateKindRep vars = go
   where
     go :: KindRep -> SomeTypeRep
+    go KindRepType       = SomeTypeRep TrType  -- Special magic for TrType
+    go KindRepConstraint = SomeTypeRep (typeRep @Constraint)
+
     go (KindRepTyConApp tc args)
       = let n_kind_args = tyConKindArgs tc
             (kind_args, ty_args) = splitAt n_kind_args args
@@ -713,14 +721,12 @@ instantiateKindRep vars = go
       = SomeTypeRep $ mkTrApp (unsafeCoerceRep $ go f) (unsafeCoerceRep $ go a)
     go (KindRepFun a b)
       = SomeTypeRep $ mkTrFun trMany (unsafeCoerceRep $ go a) (unsafeCoerceRep $ go b)
-    go (KindRepTYPE (BoxedRep Lifted)) = SomeTypeRep TrType
-    go (KindRepTYPE r) = unkindedTypeRep $ tYPE `kApp` runtimeRepTypeRep r
+
     go (KindRepTypeLitS sort s)
       = mkTypeLitFromString sort (unpackCStringUtf8# s)
     go (KindRepTypeLitD sort s)
       = mkTypeLitFromString sort s
 
-    tYPE = kindedTypeRep @(RuntimeRep -> Type) @TYPE
 
 unsafeCoerceRep :: SomeTypeRep -> TypeRep a
 unsafeCoerceRep (SomeTypeRep r) = unsafeCoerce r
@@ -748,36 +754,6 @@ buildList = foldr cons nil
   where
     nil = kindedTypeRep @[k] @'[]
     cons x rest = SomeKindedTypeRep (typeRep @'(:)) `kApp` x `kApp` rest
-
-runtimeRepTypeRep :: RuntimeRep -> SomeKindedTypeRep RuntimeRep
-runtimeRepTypeRep r =
-    case r of
-      BoxedRep Lifted -> SomeKindedTypeRep trLiftedRep
-      BoxedRep v  -> kindedTypeRep @_ @'BoxedRep
-                     `kApp` levityTypeRep v
-      VecRep c e  -> kindedTypeRep @_ @'VecRep
-                     `kApp` vecCountTypeRep c
-                     `kApp` vecElemTypeRep e
-      TupleRep rs -> kindedTypeRep @_ @'TupleRep
-                     `kApp` buildList (map runtimeRepTypeRep rs)
-      SumRep rs   -> kindedTypeRep @_ @'SumRep
-                     `kApp` buildList (map runtimeRepTypeRep rs)
-      IntRep      -> rep @'IntRep
-      Int8Rep     -> rep @'Int8Rep
-      Int16Rep    -> rep @'Int16Rep
-      Int32Rep    -> rep @'Int32Rep
-      Int64Rep    -> rep @'Int64Rep
-      WordRep     -> rep @'WordRep
-      Word8Rep    -> rep @'Word8Rep
-      Word16Rep   -> rep @'Word16Rep
-      Word32Rep   -> rep @'Word32Rep
-      Word64Rep   -> rep @'Word64Rep
-      AddrRep     -> rep @'AddrRep
-      FloatRep    -> rep @'FloatRep
-      DoubleRep   -> rep @'DoubleRep
-  where
-    rep :: forall (a :: RuntimeRep). Typeable a => SomeKindedTypeRep RuntimeRep
-    rep = kindedTypeRep @RuntimeRep @a
 
 levityTypeRep :: Levity -> SomeKindedTypeRep Levity
 levityTypeRep c =
@@ -953,49 +929,20 @@ splitApps = go []
     go _ TrType
       = errorWithoutStackTrace "Data.Typeable.Internal.splitApps: Impossible 2"
 
--- This is incredibly shady! We don't really want to do this here; we
--- should really have the compiler reveal the TYPE TyCon directly
--- somehow. We need to construct this by hand because otherwise
--- we end up with horrible and somewhat mysterious loops trying to calculate
--- typeRep @TYPE. For the moment, we use the fact that we can get the proper
--- name of the ghc-internal package from the TyCon of LiftedRep (which we can
--- produce a TypeRep for without difficulty), and then just substitute in the
--- appropriate module and constructor names.
---
--- Prior to the introduction of BoxedRep, this was bad, but now it is
--- even worse! We have to construct several different TyCons by hand
--- so that we can build the fingerprint for TYPE ('BoxedRep 'LiftedRep).
--- If we call `typeRep @('BoxedRep 'LiftedRep)` while trying to compute
--- the fingerprint of `TYPE ('BoxedRep 'LiftedRep)`, we get a loop.
---
--- The ticket to find a better way to deal with this is
--- #14480.
-
 tyConRuntimeRep :: TyCon
-tyConRuntimeRep = mkTyCon ghcPrimPackage "GHC.Internal.Types" "RuntimeRep" 0
-  (KindRepTYPE (BoxedRep Lifted))
+tyConRuntimeRep = typeRepTyCon (typeRep @RuntimeRep)
 
 tyConTYPE :: TyCon
-tyConTYPE = mkTyCon ghcPrimPackage "GHC.Internal.Prim" "TYPE" 0
-    (KindRepFun
-      (KindRepTyConApp tyConRuntimeRep [])
-      (KindRepTYPE (BoxedRep Lifted))
-    )
+tyConTYPE = typeRepTyCon (typeRep @TYPE)
 
 tyConLevity :: TyCon
-tyConLevity = mkTyCon ghcPrimPackage "GHC.Internal.Types" "Levity" 0
-  (KindRepTYPE (BoxedRep Lifted))
+tyConLevity = typeRepTyCon (typeRep @Levity)
 
 tyCon'Lifted :: TyCon
-tyCon'Lifted = mkTyCon ghcPrimPackage "GHC.Internal.Types" "'Lifted" 0
-  (KindRepTyConApp tyConLevity [])
+tyCon'Lifted = typeRepTyCon (typeRep @'Lifted)
 
 tyCon'BoxedRep :: TyCon
-tyCon'BoxedRep = mkTyCon ghcPrimPackage "GHC.Internal.Types" "'BoxedRep" 0
-  (KindRepFun (KindRepTyConApp tyConLevity []) (KindRepTyConApp tyConRuntimeRep []))
-
-ghcPrimPackage :: String
-ghcPrimPackage = tyConPackage (typeRepTyCon (typeRep @Bool))
+tyCon'BoxedRep = typeRepTyCon (typeRep @'BoxedRep)
 
 funTyCon :: TyCon
 funTyCon = typeRepTyCon (typeRep @(->))
@@ -1089,7 +1036,7 @@ pattern KindRepTypeLit sort t <- (getKindRepTypeLit -> Just (sort, t))
     KindRepTypeLit sort t = KindRepTypeLitD sort t
 
 {-# COMPLETE KindRepTyConApp, KindRepVar, KindRepApp, KindRepFun,
-             KindRepTYPE, KindRepTypeLit #-}
+             KindRepType, KindRepConstraint, KindRepTypeLit #-}
 
 getKindRepTypeLit :: KindRep -> Maybe (TypeLitSort, String)
 getKindRepTypeLit (KindRepTypeLitS sort t) = Just (sort, unpackCStringUtf8# t)

@@ -993,7 +993,6 @@ Library
         GHC.Unit.Types
         GHC.Utils.Asm
         GHC.Utils.Binary
-        GHC.Utils.Binary.Typeable
         GHC.Utils.BufHandle
         GHC.Utils.CliOption
         GHC.Utils.Constants

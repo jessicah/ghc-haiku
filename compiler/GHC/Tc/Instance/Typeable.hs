@@ -417,9 +417,6 @@ data TypeableTyCon
 
 data TypeRepTodo
   = TyConTodo TyConTodo
-  | ExportedKindRepsTodo [(Kind, Id)]
-      -- ^ Build exported 'KindRep' bindings for the given set of kinds.
-
 
 -- | A group of 'TyCon's in need of type-rep bindings.
 data TyConTodo
@@ -463,12 +460,6 @@ todoForTyCons mod mod_id tycons = do
     mod_fpr = fingerprintString $ moduleNameString $ moduleName mod
     pkg_fpr = fingerprintString $ unitString $ moduleUnit mod
 
-todoForExportedKindReps :: [(Kind, Name)] -> TcM TypeRepTodo
-todoForExportedKindReps kinds = do
-    trKindRepTy <- mkTyConTy <$> tcLookupKnownOccTyCon kindRepTyConOcc
-    let mkId (k, name) = (k, mkExportedVanillaId name trKindRepTy)
-    return $ ExportedKindRepsTodo $ map mkId kinds
-
 -- | Generate TyCon bindings for a set of type constructors
 mkTypeRepTodoBinds :: [TypeRepTodo] -> TcM TcGblEnv
 mkTypeRepTodoBinds [] = getGblEnv
@@ -484,18 +475,12 @@ mkTypeRepTodoBinds todos
              produced_bndrs = [ tycon_rep_id
                               | TyConTodo (TCTD { todo_tycons = tcs }) <- todos
                               , TypeableTyCon {..} <- tcs
-                              ] ++
-                              [ rep_id
-                              | ExportedKindRepsTodo kinds <- todos
-                              , (_, rep_id) <- kinds
                               ]
        ; gbl_env <- tcExtendGlobalValEnv produced_bndrs getGblEnv
 
        ; let mk_binds :: TypeRepTodo -> KindRepM [LHsBinds GhcTc]
              mk_binds (TyConTodo (todo@(TCTD { todo_tycons = tcs }))) =
                  mapM (mkTyConRepBinds stuff todo) tcs
-             mk_binds (ExportedKindRepsTodo kinds) =
-                 mkExportedKindReps stuff kinds >> return []
 
        ; (gbl_env, binds) <- setGblEnv gbl_env $
                              runKindRepM (mapM mk_binds todos)
@@ -516,9 +501,6 @@ mkPrimTypeableTodos mod this_mod_id
   = do { -- Build Module binding for GHC.Prim
          (gbl_env',  ghc_prim_module_id) <- mkModIdBindings mod "tr$ModuleGHCPrim"
 
-         -- Build TypeRepTodos for built-in KindReps
-       ; todo1 <- todoForExportedKindReps builtInKindReps
-
          -- Build TypeRepTodos for types in GHC.Prim
        ; todo2 <- todoForTyCons gHC_PRIM ghc_prim_module_id
                                 ghcPrimTypeableTyCons
@@ -526,7 +508,7 @@ mkPrimTypeableTodos mod this_mod_id
        ; todo3 <- todoForTyCons gHC_TYPES this_mod_id
                                 ghcTypesTypeableTyCons
 
-       ; return ( gbl_env' , [todo1, todo2, todo3])
+       ; return ( gbl_env' , [todo2, todo3])
        }
 
   | otherwise -- No-op
@@ -562,7 +544,7 @@ data TypeableStuff
             , kindRepVarDataCon      :: DataCon
             , kindRepAppDataCon      :: DataCon
             , kindRepFunDataCon      :: DataCon
-            , kindRepTYPEDataCon     :: DataCon
+            , kindRepTypeDataCon     :: DataCon
             , kindRepTypeLitSDataCon :: DataCon
             , typeLitSymbolDataCon   :: DataCon
             , typeLitCharDataCon     :: DataCon
@@ -579,7 +561,7 @@ collect_stuff = do
     kindRepVarDataCon      <- tcLookupKnownOccDataCon kindRepVarDataConOcc
     kindRepAppDataCon      <- tcLookupKnownOccDataCon kindRepAppDataConOcc
     kindRepFunDataCon      <- tcLookupKnownOccDataCon kindRepFunDataConOcc
-    kindRepTYPEDataCon     <- tcLookupKnownOccDataCon kindRepTYPEDataConOcc
+    kindRepTypeDataCon     <- tcLookupKnownOccDataCon kindRepTypeDataConOcc
     kindRepTypeLitSDataCon <- tcLookupKnownOccDataCon kindRepTypeLitSDataConOcc
     typeLitSymbolDataCon   <- tcLookupKnownOccDataCon typeLitSymbolDataConOcc
     typeLitNatDataCon      <- tcLookupKnownOccDataCon typeLitNatDataConOcc
@@ -681,23 +663,6 @@ initialKindRepEnv = foldlM add_kind_rep emptyTypeMap builtInKindReps
         return $! extendTypeMap acc k (id, Nothing)
         -- The TypeMap looks through type synonyms
 
--- | Performed while compiling "GHC.Types" to generate the built-in 'KindRep's.
-mkExportedKindReps :: TypeableStuff
-                   -> [(Kind, Id)]  -- ^ the kinds to generate bindings for
-                   -> KindRepM ()
-mkExportedKindReps stuff = mapM_ kindrep_binding
-  where
-    empty_scope = mkDeBruijnContext []
-
-    kindrep_binding :: (Kind, Id) -> KindRepM ()
-    kindrep_binding (kind, rep_bndr) = do
-        -- We build the binding manually here instead of using mkKindRepRhs
-        -- since the latter would find the built-in 'KindRep's in the
-        -- 'KindRepEnv' (by virtue of being in 'initialKindRepEnv').
-        rhs <- mkKindRepRhs stuff empty_scope kind
-        liftTc (traceTc "mkExport" (ppr kind $$ ppr rep_bndr $$ ppr rhs))
-        addKindRepBind empty_scope kind rep_bndr rhs
-
 addKindRepBind :: CmEnv -> Kind -> Id -> LHsExpr GhcTc -> KindRepM ()
 addKindRepBind in_scope k bndr rhs =
     KindRepM $ modify' $
@@ -766,22 +731,14 @@ mkKindRepRhs stuff@(Stuff {..}) in_scope = new_kind_rep_shortcut
         -- We handle (TYPE LiftedRep) etc separately to make it
         -- clear to consumers (e.g. serializers) that there is
         -- a loop here (as TYPE :: RuntimeRep -> TYPE 'LiftedRep)
-      | Just (TypeLike, rep) <- sORTKind_maybe k
+      | Just (torc, rep) <- sORTKind_maybe k
+      , isLiftedRuntimeRep rep    -- rep is (Boxed LiftedRep)
               -- Typeable respects the Constraint/Type distinction
               -- so do not follow the special case here
+      , TypeLike <- torc  -- For now
       = -- Here k = TYPE <something>
-        case splitTyConApp_maybe rep of
-          Just (tc, [])         -- TYPE IntRep, TYPE FloatRep etc
-            | Just dc <- isPromotedDataCon_maybe tc
-              -> return $ nlHsDataCon kindRepTYPEDataCon `nlHsApp` nlHsDataCon dc
+        return (nlHsDataCon kindRepTypeDataCon)
 
-          Just (rep_tc, [levArg])  -- TYPE (BoxedRep lev)
-            | Just dcRep <- isPromotedDataCon_maybe rep_tc
-            , Just (lev_tc, []) <- splitTyConApp_maybe levArg
-            , Just dcLev <- isPromotedDataCon_maybe lev_tc
-              -> return $ nlHsDataCon kindRepTYPEDataCon `nlHsApp` (nlHsDataCon dcRep `nlHsApp` nlHsDataCon dcLev)
-
-          _   -> new_kind_rep k
       | otherwise = new_kind_rep k
 
     new_kind_rep ki  -- Expand synonyms
@@ -896,8 +853,7 @@ The TypeRep encoding of `Proxy Type Int` looks like this:
     $trProxy = TrApp $trProxyType $trInt TrType
 
     $tkProxy :: GHC.Types.KindRep
-    $tkProxy = KindRepFun (KindRepVar 0)
-                          (KindRepTyConApp (KindRepTYPE LiftedRep) [])
+    $tkProxy = KindRepFun (KindRepVar 0) KindRepType
 
 Note how $trProxyType cannot use 'TrApp', because TypeRep cannot represent
 polymorphic types.  So instead
