@@ -53,6 +53,7 @@ import cycle,
 -}
 
 import GHC.Internal.Classes ( Eq( (==) ), (&&) )
+import GHC.Internal.Classes.IP as Rebindable
 import GHC.Internal.Types
 
 default ()
