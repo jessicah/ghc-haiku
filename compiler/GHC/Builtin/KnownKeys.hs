@@ -368,12 +368,6 @@ knownKeyTable
 basicKnownKeyNames :: [Name]  -- See Note [Known-key names]
 basicKnownKeyNames
  = [
-        -- KindReps for common cases
-        starKindRepName,
-        starArrStarKindRepName,
-        starArrStarArrStarKindRepName,
-        constraintKindRepName,
-
         -- Unsafe coercion proofs
         unsafeCoercePrimName
     ]
@@ -428,10 +422,10 @@ starKindRepName, starArrStarKindRepName,
   starArrStarArrStarKindRepName, constraintKindRepName :: Name
 -- This is the Typeable 'Module' for GHC.Prim (which has no code, so we place in GHC.Types)
 -- See Note [Grand plan for Typeable] in GHC.Tc.Instance.Typeable.
-starKindRepName        = varQual gHC_TYPES         (fsLit "krep$*")          starKindRepKey
-starArrStarKindRepName = varQual gHC_TYPES         (fsLit "krep$*Arr*")      starArrStarKindRepKey
-starArrStarArrStarKindRepName = varQual gHC_TYPES  (fsLit "krep$*->*->*")    starArrStarArrStarKindRepKey
-constraintKindRepName  = varQual gHC_TYPES         (fsLit "krep$Constraint") constraintKindRepKey
+starKindRepName        = varQual gHC_TYPES         (fsLit "krepStar")           starKindRepKey
+starArrStarKindRepName = varQual gHC_TYPES         (fsLit "krepStarArr")        starArrStarKindRepKey
+starArrStarArrStarKindRepName = varQual gHC_TYPES  (fsLit "krepStarArrStarArr") starArrStarArrStarKindRepKey
+constraintKindRepName  = varQual gHC_TYPES         (fsLit "krepConstraint")     constraintKindRepKey
 
 -- WithDict
 withDictClassName :: Name
