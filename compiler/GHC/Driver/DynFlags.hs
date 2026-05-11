@@ -1233,6 +1233,13 @@ defaultFlags settings
       Opt_SpecialiseIncoherents,
       Opt_WriteSelfRecompInfo
     ]
+    {- note(mangoiv):
+     - on aarch64 profiled-dynamic, we are seeing jump offset overflow
+     - errors on certain binutils versions. This can probably be deactivated
+     - if we stop supporting binutils 2.44 / GCC 14.2
+     - https://gitlab.haskell.org/ghc/ghc/-/issues/26994 -}
+    ++ [ Opt_InterModuleFarJumps | platformArch platform == ArchAArch64
+                                 , platformOS platform == OSLinux ]
 
     ++ [f | (ns,f) <- optLevelFlags, 0 `elem` ns]
              -- The default -O0 options
