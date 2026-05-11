@@ -1215,24 +1215,24 @@ cstringLength# = c_strlen
 -- said and done. And what remains is readable code in Haskell land and
 -- performant code in the resulting binary.
 
-data Bytes = One | Two | Three | Four
+data Bytes = OneBs | TwoBs | ThreeBs | FourBs
 
 {-# INLINE getByteCount #-}
 getByteCount :: Char# -> Bytes
 getByteCount ch
-    | isTrue# (ch `leChar#` '\x7F'#) = One
-    | isTrue# (ch `leChar#` '\xDF'#) = Two
-    | isTrue# (ch `leChar#` '\xEF'#) = Three
-    | True                           = Four
+    | isTrue# (ch `leChar#` '\x7F'#) = OneBs
+    | isTrue# (ch `leChar#` '\xDF'#) = TwoBs
+    | isTrue# (ch `leChar#` '\xEF'#) = ThreeBs
+    | True                           = FourBs
 
 {-# INLINE plusBytes #-}
 plusBytes :: Addr# -> Bytes -> Addr#
 plusBytes addr bytes =
   case bytes of
-    One   -> addr `plusAddr#` 1#
-    Two   -> addr `plusAddr#` 2#
-    Three -> addr `plusAddr#` 3#
-    Four  -> addr `plusAddr#` 4#
+    OneBs   -> addr `plusAddr#` 1#
+    TwoBs   -> addr `plusAddr#` 2#
+    ThreeBs -> addr `plusAddr#` 3#
+    FourBs  -> addr `plusAddr#` 4#
 
 -- | Take the current address, read unicode char of the given size.
 -- We obviously want the number of bytes, but we have to read one
@@ -1247,16 +1247,16 @@ plusBytes addr bytes =
 unpackUtf8Char# :: Bytes -> Char# -> Addr# -> Char#
 unpackUtf8Char# bytes ch addr =
   case bytes of
-    One -> ch
-    Two ->   (chr# (((ord# ch                                           -# 0xC0#) `uncheckedIShiftL#`  6#) +#
-                     (ord# (indexCharOffAddr# (addr `plusAddr#` 1#) 0#) -# 0x80#)))
-    Three -> (chr# (((ord# ch                                           -# 0xE0#) `uncheckedIShiftL#` 12#) +#
-                    ((ord# (indexCharOffAddr# (addr `plusAddr#` 1#) 0#) -# 0x80#) `uncheckedIShiftL#`  6#) +#
-                     (ord# (indexCharOffAddr# (addr `plusAddr#` 2#) 0#) -# 0x80#)))
-    Four ->  (chr# (((ord# ch                                           -# 0xF0#) `uncheckedIShiftL#` 18#) +#
-                    ((ord# (indexCharOffAddr# (addr `plusAddr#` 1#) 0#) -# 0x80#) `uncheckedIShiftL#` 12#) +#
-                    ((ord# (indexCharOffAddr# (addr `plusAddr#` 2#) 0#) -# 0x80#) `uncheckedIShiftL#`  6#) +#
-                     (ord# (indexCharOffAddr# (addr `plusAddr#` 3#) 0#) -# 0x80#)))
+    OneBs -> ch
+    TwoBs ->   (chr# (((ord# ch                                           -# 0xC0#) `uncheckedIShiftL#`  6#) +#
+                       (ord# (indexCharOffAddr# (addr `plusAddr#` 1#) 0#) -# 0x80#)))
+    ThreeBs -> (chr# (((ord# ch                                           -# 0xE0#) `uncheckedIShiftL#` 12#) +#
+                      ((ord# (indexCharOffAddr# (addr `plusAddr#` 1#) 0#) -# 0x80#) `uncheckedIShiftL#`  6#) +#
+                       (ord# (indexCharOffAddr# (addr `plusAddr#` 2#) 0#) -# 0x80#)))
+    FourBs ->  (chr# (((ord# ch                                           -# 0xF0#) `uncheckedIShiftL#` 18#) +#
+                      ((ord# (indexCharOffAddr# (addr `plusAddr#` 1#) 0#) -# 0x80#) `uncheckedIShiftL#` 12#) +#
+                      ((ord# (indexCharOffAddr# (addr `plusAddr#` 2#) 0#) -# 0x80#) `uncheckedIShiftL#`  6#) +#
+                       (ord# (indexCharOffAddr# (addr `plusAddr#` 3#) 0#) -# 0x80#)))
 
 {- *********************************************************************
 *                                                                      *
