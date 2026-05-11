@@ -271,6 +271,9 @@ knownKeyTable
     , (mkDataOcc ":$$:",      typeErrorVAppendDataConKey)
     , (mkDataOcc "ShowType",  typeErrorShowTypeDataConKey)
 
+    -- Unsafe coercion proofs
+    , (mkVarOcc "unsafeCoerce#", unsafeCoercePrimIdKey)
+
     -- Plugins
     , (mkTcOcc "Plugin", pluginTyConKey)
     , (mkTcOcc "FrontendPlugin", frontendPluginTyConKey)
@@ -368,8 +371,6 @@ knownKeyTable
 basicKnownKeyNames :: [Name]  -- See Note [Known-key names]
 basicKnownKeyNames
  = [
-        -- Unsafe coercion proofs
-        unsafeCoercePrimName
     ]
 
 
@@ -419,10 +420,6 @@ bniVarQual str key = varQual gHC_INTERNAL_NUM_INTEGER (fsLit str) key
 -- WithDict
 withDictClassName :: Name
 withDictClassName = clsQual gHC_MAGIC_DICT (fsLit "WithDict") withDictClassKey
-
--- Unsafe coercion proofs
-unsafeCoercePrimName:: Name
-unsafeCoercePrimName    = varQual gHC_INTERNAL_UNSAFE_COERCE (fsLit "unsafeCoerce#") unsafeCoercePrimIdKey
 
 genericClassKeys :: [KnownKey]
 genericClassKeys = [genClassKey, gen1ClassKey]
