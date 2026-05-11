@@ -572,15 +572,16 @@ mkNamePprCtxDs = ds_name_ppr_ctx <$> getGblEnv
 *                                                                      *
 ********************************************************************* -}
 
-dsGetKnownKeySource :: DsM KnownNameSource
+dsGetKnownKeySource :: DsM KnownEntitySource
 dsGetKnownKeySource
   = do { rebindable_path <- goptM Opt_RebindableKnownNames
        ; if rebindable_path
          then do { env <- getGblEnv
-                 ; return (KNS_InScope (ds_mod env)
-                                        (ds_gbl_rdr_env env)
-                                        (ds_type_env env)) }
-         else return KNS_FromModule }
+                 ; return (KES_InScope { ke_mod = ds_mod env
+                                       , ke_rdr_env = ds_gbl_rdr_env env
+                                       , ke_gbl_type_env = ds_type_env env
+                                       , ke_lcl_type_env = emptyNameEnv }) }
+         else return KES_FromModule }
 
 --------------------------------------
 -- Lookups for known-occ things

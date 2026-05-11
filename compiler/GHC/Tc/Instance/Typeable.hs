@@ -22,7 +22,6 @@ import GHC.Tc.Utils.TcType
 import GHC.Iface.Env( newGlobalBinder )
 
 import GHC.Builtin.Modules( gHC_TYPES, gHC_PRIM )
-import GHC.Builtin.KnownKeys
 import GHC.Builtin.KnownOccs
 import GHC.Builtin.WiredIn.Prim ( primTyCons )
 import GHC.Builtin.WiredIn.Types
@@ -645,12 +644,12 @@ liftTc = KindRepM . lift
 -- | We generate `KindRep`s for a few common kinds, so that they
 -- can be reused across modules.
 -- These definitions are generated in `ghc-prim:GHC.Types`.
-builtInKindReps :: [(Kind, Name)]
+builtInKindReps :: [(Kind, KnownOcc)]
 builtInKindReps =
-    [ (star,                              starKindRepName)
-    , (constraintKind,                    constraintKindRepName)
-    , (mkVisFunTyMany star star,          starArrStarKindRepName)
-    , (mkVisFunTysMany [star, star] star, starArrStarArrStarKindRepName)
+    [ (star,                              mkVarOcc "krepStar")
+    , (constraintKind,                    mkVarOcc "krepConstraint")
+    , (mkVisFunTyMany star star,          mkVarOcc "krepStarArr")
+    , (mkVisFunTysMany [star, star] star, mkVarOcc "krepStarArrStarArr")
     ]
   where
     star = liftedTypeKind
@@ -658,8 +657,8 @@ builtInKindReps =
 initialKindRepEnv :: TcRn KindRepEnv
 initialKindRepEnv = foldlM add_kind_rep emptyTypeMap builtInKindReps
   where
-    add_kind_rep acc (k,n) = do
-        id <- tcLookupId n
+    add_kind_rep acc (k,occ) = do
+        id <- tcLookupKnownOccId occ
         return $! extendTypeMap acc k (id, Nothing)
         -- The TypeMap looks through type synonyms
 

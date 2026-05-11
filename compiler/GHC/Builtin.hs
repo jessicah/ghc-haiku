@@ -243,10 +243,10 @@ How known-occ entities work
        tcLookupKnownOccTyCon :: KnownOcc -> TcM TyCon
        dsLookupKnownOccTyCon :: KnownOcc -> DsM TyCon
 
-  The first thing we do is to get the `KnownNameSource`, via `getKnownKeySource`.
+  The first thing we do is to get the `KnownEntitySource`, via `getKnownKeySource`.
   There are then two cases, covered in the following sections.
 
-* Known-occ lookup (normal case: KNS_FromModule)
+* Known-occ lookup (normal case: KES_FromModule)
   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   In normal client code, suppose the desugarer calls
      dsLookupKnownKeyTyCon rationalTyConKey
@@ -267,7 +267,7 @@ How known-occ entities work
   Now it can simply look up `rationalTyConKey` in the `eps_known_keys`.  Easy!
   See `GHC.Iface.Load.lookupKnownKeyThing` and `lookupKnownOccThing`.
 
-* Known-occ lookup (base case: KNS_InScope)
+* Known-occ lookup (base case: KES_InScope)
   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   We can't follow the above plan when compiling modules in `base` or `ghc-internal` because
   GHC.Essentials has not yet been compiled!  Instead, we use (roughly) whatever is in
@@ -277,7 +277,7 @@ How known-occ entities work
 
     * We switch on -frebindable-known-names
 
-    * That ensures that we pass `KNS_InScope gbl_rdr_env` to `lookupKnownKeyThing`
+    * That ensures that we pass `KES_InScope gbl_rdr_env` to `lookupKnownKeyThing`
 
     * Suppose we are looking up the known-occ entity "wombat".   The key function is
       `lookupKnownGRE`:
@@ -365,6 +365,16 @@ Wrinkles
 
   Alternative: export all wired-in entities from GHC.Essentials.  But that
   would simply bloat the interface for no good reason.
+
+(KN4) In a KES_InScope record we keep, for the module being compiled
+        ke_rdr_env      :: GlobalRdrEnv
+        ke_gbl_type_env :: TypeEnv
+        ke_lcl_type_env :: TcTypeEnv
+   We need the latter two to support `tcLookupKnownOccId` and friends. We need both
+   the global `TypeEnv` and the local `TcTypeEnv` because during typechecking we
+   keeps types and classes in the global type envt, but `Id`s in the local type envt.
+   (Ids move to the global type env during zonking; see `zonkTopDecls`.)
+
 
 Note [Recipe for adding a known-occ name]
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

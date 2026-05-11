@@ -1041,16 +1041,16 @@ rnLookupKnownOccName occ
            Succeeded name -> return name }
 
 lookup_known_occ :: HasDebugCallStack
-                   => KnownNameSource -> KnownOcc
+                   => KnownEntitySource -> KnownOcc
                    -> RnM (MaybeErr IfaceMessage Name)
-lookup_known_occ KNS_FromModule occ
+lookup_known_occ KES_FromModule occ
   = do { (_, occ_map) <- initIfaceTcRn loadKnownKeyOccMaps
        ; case lookupOccEnv occ_map occ of
            Just name -> return (Succeeded name)
            Nothing   -> return (Failed (MissingKnownKey3 occ)) }
 
-lookup_known_occ (KNS_InScope _ gbl_rdr_env _) occ
-  = case lookupKnownGRE gbl_rdr_env occ of
+lookup_known_occ (KES_InScope { ke_rdr_env = rdr_env }) occ
+  = case lookupKnownGRE rdr_env occ of
       Succeeded gre -> do { addUsedGRE NoDeprecationWarnings gre
                           ; let name = greName gre
                           ; traceIf $ hang (text "lookupKnownKeyOcc NoImplicitKnownKeyNames")

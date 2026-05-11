@@ -20,7 +20,7 @@ module GHC.Iface.Load (
         loadGlobalName,
 
         -- Known-occ things
-        KnownNameSource(..),
+        KnownEntitySource(..),
         lookupKnownKeyThing, lookupKnownKeyName,
         lookupKnownOccThing, lookupKnownOccName,
         loadKnownKeyOccMaps, lookupKnownGRE,
@@ -155,24 +155,28 @@ import qualified GHC.Unit.Home.Graph as HUG
 *                                                                      *
 ********************************************************************* -}
 
-data KnownNameSource
-  = KNS_InScope Module GlobalRdrEnv TypeEnv
-      -- ^ Look up the known-occ name in this GlobalRdrEnv, which
-      -- is the top-level scope of the current module.
+data KnownEntitySource  -- See Note [Overview of known entities]
+  = KES_InScope { ke_mod          :: Module
+                , ke_rdr_env      :: GlobalRdrEnv
+                , ke_gbl_type_env :: TypeEnv
+                , ke_lcl_type_env :: TcTypeEnv }
+      -- ^ Look up the known-occ name in this GlobalRdrEnv/Type, which
+      --   reflect the top-level scope of the current module.
       -- This happens when -frebindable-known-name is set, usually when
-      -- we are compiling `ghc-internal` or `base`
+      --   we are compiling `ghc-internal` or `base`
+      -- Why both global and local type env?  See (KN4) in Note [Overview of known entities]
 
-  | KNS_FromModule
+  | KES_FromModule
        -- ^ Look up the known-occ name in the export list of GHC.Essentials
        -- This is the "normal path", and happens when -frebindable-known-names
        -- is /not/ set
 
-instance Outputable KnownNameSource where
-  ppr KNS_FromModule            = text "FromModule"
-  ppr (KNS_InScope _ rdr_env _) = text "InScope" <> braces (ppr rdr_env)
+instance Outputable KnownEntitySource where
+  ppr KES_FromModule                         = text "FromModule"
+  ppr (KES_InScope { ke_rdr_env = rdr_env }) = text "InScope" <> braces (ppr rdr_env)
 
 lookupKnownKeyThing :: HasDebugCallStack
-                    => KnownKey -> KnownNameSource
+                    => KnownKey -> KnownEntitySource
                     -> IfM lcl (MaybeErr IfaceMessage TyThing)
 lookupKnownKeyThing key kk_ns
   = do { mb_name <- lookupKnownKeyName key kk_ns
@@ -181,13 +185,13 @@ lookupKnownKeyThing key kk_ns
              Succeeded name -> lookupKnownName kk_ns name }
 
 lookupKnownKeyName :: HasDebugCallStack
-                   => KnownKey -> KnownNameSource
+                   => KnownKey -> KnownEntitySource
                    -> IfM lcl (MaybeErr IfaceMessage Name)
-lookupKnownKeyName key KNS_FromModule
+lookupKnownKeyName key KES_FromModule
   = do { (kk_map, _) <- loadKnownKeyOccMaps
        ; return $ lookupKnownKeysMap kk_map key }
 
-lookupKnownKeyName key (KNS_InScope _ gbl_rdr_env _)
+lookupKnownKeyName key (KES_InScope { ke_rdr_env = gbl_rdr_env })
   -- Just gbl_rdr_env: we have -frebindable-known-names on, and
   --                   here is the top-level GlobalRdrEnv
   -- Look up the /un-qualified/ known-key OccName in the GlobalRdrEnv
@@ -224,7 +228,7 @@ lookupKnownGRE rdr_env occ
     gres = lookupGRE rdr_env (LookupOccName occ SameNameSpace)
 
 lookupKnownOccThing :: HasDebugCallStack
-                    => KnownOcc -> KnownNameSource
+                    => KnownOcc -> KnownEntitySource
                     -> IfM lcl (MaybeErr IfaceMessage TyThing)
 lookupKnownOccThing occ kk_ns
   = do { mb_name <- lookupKnownOccName occ kk_ns
@@ -233,15 +237,15 @@ lookupKnownOccThing occ kk_ns
              Succeeded name -> lookupKnownName kk_ns name }
 
 lookupKnownOccName :: HasDebugCallStack
-                   => KnownOcc -> KnownNameSource
+                   => KnownOcc -> KnownEntitySource
                    -> IfM lcl (MaybeErr IfaceMessage Name)
-lookupKnownOccName occ KNS_FromModule
+lookupKnownOccName occ KES_FromModule
   = do { (_, occ_map) <- loadKnownKeyOccMaps
        ; case lookupOccEnv occ_map occ of
            Just name -> return (Succeeded name)
            Nothing   -> return (Failed (MissingKnownKey3 occ)) }
 
-lookupKnownOccName occ (KNS_InScope _ gbl_rdr_env _)
+lookupKnownOccName occ (KES_InScope { ke_rdr_env = gbl_rdr_env })
   -- Just gbl_rdr_env: we have -frebindable-known-names on, and
   --                   here is the top-level GlobalRdrEnv
   -- Look up the /un-qualified/ known-occ OccName in the GlobalRdrEnv
@@ -254,20 +258,22 @@ lookupKnownOccName occ (KNS_InScope _ gbl_rdr_env _)
        Failed err -> return (Failed err)
 
 lookupKnownName :: HasDebugCallStack
-                => KnownNameSource -> Name
+                => KnownEntitySource -> Name
                 -> IfM lcl (MaybeErr IfaceMessage TyThing)
 -- Go from a known Name to its TyThing
--- If we are in KNS_InScope, look up in the current module's type environment
+-- If we are in KES_InScope, look up in the current module's type environment
 -- in case it is defined right here in this module rather than imported
 lookupKnownName kk_ns name
   = case kk_ns of
-      KNS_InScope this_mod _ type_env
+      KES_InScope { ke_mod = this_mod, ke_gbl_type_env = type_env, ke_lcl_type_env = lcl_type_env }
          | name_mod == this_mod
-         -> case lookupTypeEnv type_env name of
-              Just thing -> return (Succeeded thing)
-              Nothing    -> pprPanic "lookupKnownName" (ppr name $$ ppr type_env)
-                 -- We found the name in the GlobalRdrEnv, but it's
-                 -- not in the type env.  That's a compiler error
+         -> case lookupNameEnv lcl_type_env name of
+              Just (ATcId { tct_id = id }) -> return (Succeeded (AnId id))
+              _ -> case lookupTypeEnv type_env name of
+                     Just thing -> return (Succeeded thing)
+                     Nothing    -> pprPanic "lookupKnownName" (ppr name $$ ppr type_env)
+                        -- We found the name in the GlobalRdrEnv, but it's
+                        -- not in the type env.  That's a compiler error
 
       _ -> loadGlobalName name name_mod
   where

@@ -578,7 +578,7 @@ tcRnSrcDecls explicit_mod_hdr export_ies decls
                       ; return (tcg_env `addEvBinds` ev_binds) }
 
         -- Emit Typeable bindings
-      ; tcg_env <- setGblEnv tcg_env $
+      ; tcg_env <- restoreEnvs (tcg_env, tcl_env) $
                    mkTypeableBinds
 
       ; traceTc "Tc9" empty

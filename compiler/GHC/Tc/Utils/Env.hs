@@ -517,19 +517,21 @@ tcMetaTy tc_name
   = do { t <- tcLookupTyCon tc_name
        ; return (mkTyConTy t) }
 
-getKnownKeySource :: TcRn KnownNameSource
+getKnownKeySource :: TcRn KnownEntitySource
 -- Used by both renamer and typechecker and renamer
 getKnownKeySource
   = do { rebindable_path <- goptM Opt_RebindableKnownNames
        ; if rebindable_path
-         then do { env <- getGblEnv
-                 ; return (KNS_InScope (tcg_mod env)
-                                        (tcg_rdr_env env)
-                                        (tcg_type_env env)) }
-         else return KNS_FromModule }
+         then do { gbl_env <- getGblEnv
+                 ; lcl_type_env <- getLclTypeEnv
+                 ; return (KES_InScope { ke_mod = tcg_mod gbl_env
+                                       , ke_rdr_env = tcg_rdr_env gbl_env
+                                       , ke_gbl_type_env = tcg_type_env gbl_env
+                                       , ke_lcl_type_env = lcl_type_env }) }
+         else return KES_FromModule }
 
 tcrn_wrapper :: HasDebugCallStack
-             => (KnownNameSource -> IfG (MaybeErr IfaceMessage a)) -> TcRn a
+             => (KnownEntitySource -> IfG (MaybeErr IfaceMessage a)) -> TcRn a
 tcrn_wrapper do_the_lookup
   = do { kk_source <- getKnownKeySource
        ; mb_res <- initIfaceTcRn (do_the_lookup kk_source)

@@ -983,7 +983,7 @@ mk_top_id (IfGblTopBndr gbl_name)
   -- rather than the current module so we need this special case.
   -- See some similar logic in `GHC.Rename.Env`.
   | Just rOOT_MAIN == nameModule_maybe gbl_name
-    = lookupKnownOccThing ioTyConOcc KNS_FromModule >>= \case
+    = lookupKnownOccThing ioTyConOcc KES_FromModule >>= \case
         Failed err          -> failIfM (pprDiagnostic err)
         Succeeded ioTyThing -> do
           ATyCon ioTyCon <- pure ioTyThing
