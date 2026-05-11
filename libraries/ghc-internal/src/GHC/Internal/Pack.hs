@@ -23,7 +23,7 @@ module GHC.Internal.Pack
         where
 
 import GHC.Internal.Base
-import GHC.Internal.CString (unpackCString#)
+import GHC.Internal.Types (unpackCString#)
 import GHC.Internal.Ptr
 
 unpackCString :: Ptr a -> [Char]

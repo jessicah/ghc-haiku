@@ -52,7 +52,7 @@ module GHC.Internal.IO.Exception (
  ) where
 
 import GHC.Internal.Base
-import GHC.Internal.CString ( unpackCStringUtf8# )
+import GHC.Internal.Types ( unpackCStringUtf8# )
 import GHC.Internal.List
 import GHC.Internal.Maybe ( Maybe(..) )
 import GHC.Internal.IO

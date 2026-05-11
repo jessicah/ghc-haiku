@@ -271,7 +271,9 @@ import GHC.Internal.Control.Arrow( arr, first, app, (|||) )
 import GHC.Internal.Desugar( (>>>) )  -- See Note [Tricky known-occ cases]
 import GHC.Internal.OverloadedLabels( fromLabel )
 import GHC.Internal.Records
-import GHC.Internal.CString as CS
+import GHC.Internal.Types ( unpackCString# , unpackCStringUtf8#
+                          , unpackFoldrCString#, unpackFoldrCStringUtf8#, unpackAppendCString#
+                          , unpackAppendCStringUtf8#, cstringLength# ) as CS
 import GHC.Internal.TypeError( TypeError, ErrorMessage(..), Unsatisfiable, unsatisfiable )
 import GHC.Internal.System.IO( print )
 import qualified GHC.Internal.IsList as IL

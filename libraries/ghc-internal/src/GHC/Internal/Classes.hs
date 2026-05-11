@@ -141,7 +141,6 @@ module GHC.Internal.Classes(
 import GHC.Internal.Magic( dataToTag# )  -- For derived instances
 import GHC.Internal.Prim
 import GHC.Internal.Tuple
-import GHC.Internal.CString (unpackCString#)
 import GHC.Internal.Types
 import GHC.Internal.Classes.IP
 

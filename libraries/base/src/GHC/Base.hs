@@ -139,7 +139,6 @@ module GHC.Base
     ) where
 
 import GHC.Internal.Base hiding ( NonEmpty(..) )
-import GHC.Internal.CString
 import GHC.Internal.Data.NonEmpty ( NonEmpty(..) )
 import GHC.Prim hiding
   (

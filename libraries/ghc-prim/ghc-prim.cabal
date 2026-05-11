@@ -35,8 +35,7 @@ Library
       Dummy
 
     reexported-modules:
-          GHC.Internal.CString         as GHC.CString
-        , GHC.Internal.Classes         as GHC.Classes
+          GHC.Internal.Classes         as GHC.Classes
         , GHC.Internal.Debug           as GHC.Debug
         , GHC.Internal.Magic           as GHC.Magic
         , GHC.Internal.Magic.Dict      as GHC.Magic.Dict

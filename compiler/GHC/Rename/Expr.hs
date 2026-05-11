@@ -1482,7 +1482,7 @@ lookupQualifiedDoStmtName :: HasDebugCallStack => HsStmtContextRn
 lookupQualifiedDoStmtName ctxt n
   -- For GRHSs (ctxt=PatGuard), list comprehensions, etc, we don't need
   -- return, >>=, >> etc. Looking them up is a waste of time; and early
-  -- ghc-internal modules (e.g. GHC.Internal.CString) those functions
+  -- ghc-internal modules (e.g. GHC.Internal.Types) those functions
   -- don't even exist
   | not (rebindableContext ctxt)
   = return (noSyntaxExpr, emptyFNs)

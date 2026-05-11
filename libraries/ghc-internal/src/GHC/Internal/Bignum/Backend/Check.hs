@@ -12,7 +12,6 @@
 -- | Check Native implementation against another backend
 module GHC.Internal.Bignum.Backend.Check where
 
-import GHC.Internal.CString
 import GHC.Internal.Prim
 import GHC.Internal.Types
 import GHC.Internal.Bignum.WordArray

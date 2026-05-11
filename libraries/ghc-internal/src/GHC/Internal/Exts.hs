@@ -186,7 +186,7 @@ import GHC.Internal.Prim.PtrEq (
     samePromptTag#,
   )
 
-import GHC.Internal.CString (
+import GHC.Internal.Types (
     unpackCString#,
     unpackAppendCString#,
     unpackFoldrCString#,

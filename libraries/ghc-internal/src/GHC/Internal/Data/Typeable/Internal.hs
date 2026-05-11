@@ -91,7 +91,7 @@ module GHC.Internal.Data.Typeable.Internal (
   ) where
 
 import GHC.Internal.Base
-import GHC.Internal.CString ( unpackCStringUtf8# )
+import GHC.Internal.Types ( unpackCStringUtf8# )
 import qualified GHC.Internal.Arr as A
 import GHC.Internal.Data.Either (Either (..))
 import GHC.Internal.Data.Type.Equality

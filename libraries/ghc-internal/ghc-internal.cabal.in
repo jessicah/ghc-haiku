@@ -340,7 +340,6 @@ Library
         GHC.Internal.Type.Reflection.Unsafe
         GHC.Internal.Unsafe.Coerce
 
-        GHC.Internal.CString
         GHC.Internal.Classes
         GHC.Internal.Classes.IP
         GHC.Internal.Debug

@@ -112,7 +112,7 @@ module GHC.Internal.Control.Exception.Base (
   ) where
 
 import GHC.Internal.Base
-import GHC.Internal.CString (unpackCStringUtf8#)
+import GHC.Internal.Types (unpackCStringUtf8#)
 import GHC.Internal.Err (errorWithoutStackTrace)
 import GHC.Internal.Exception
 import GHC.Internal.IO           hiding (bracket, finally, onException)

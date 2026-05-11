@@ -313,7 +313,6 @@ import GHC.Internal.Classes hiding (
   CTuple63,
   CTuple64,
   )
-import GHC.Internal.CString
 import GHC.Internal.Magic
 import GHC.Internal.Prim hiding (dataToTagSmall#, dataToTagLarge#, whereFrom#)
   -- Hide dataToTag# ops because they are expected to break for
@@ -370,7 +369,7 @@ Such implicit dependencies can be introduced in at least the following ways:
 
 (W1) Common awkward dependencies:
    * TypeRep metadata introduces references to GHC.Internal.Types in EVERY module.
-   * A String literal introduces a reference to GHC.Internal.CString, for either
+   * A String literal introduces a reference to GHC.Internal.Types, for either
      unpackCString# or unpackCStringUtf8# depending on its contents.
    * Tuple-notation introduces references to GHC.Internal.Tuple.
    * Constraint tuples introduce references to GHC.Internal.Classes.

@@ -32,7 +32,6 @@ import GHC.Internal.Base as Rebindable( (>>) )
 -- See W1 of Note [Tracking dependencies on primitives] in GHC.Internal.Base
 -- (This module uses the empty tuple () and string literals.)
 import GHC.Internal.Tuple ()
-import GHC.Internal.CString ()
 
 default ()
 
