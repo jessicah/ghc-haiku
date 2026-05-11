@@ -64,6 +64,7 @@ import Data.Maybe ( listToMaybe, mapMaybe, isJust )
 import Data.Void( Void )
 
 import Control.Monad
+import qualified GHC.Tc.Solver.Monad as TcM
 
 {- *********************************************************************
 *                                                                      *
@@ -191,7 +192,7 @@ evCallStack pred (EvCsPushCall fs loc tm)
   = do { df <- getDynFlags
        ; m  <- getModule
        ; srcLocDataCon <- wrapTcS (tcLookupKnownOccDataCon srcLocDataConOcc)
-       ; mk_str <- getTcMkStringsIds
+       ; mk_str <- getMkStringIds TcM.tcLookupKnownKeyId
        ; let platform = targetPlatform df
              mkSrcLoc l = mkCoreConWrapApps srcLocDataCon
                             [ mkStringExprFSWith mk_str (unitFS $ moduleUnit m)

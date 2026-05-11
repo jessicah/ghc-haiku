@@ -9,6 +9,8 @@
 -- NegativeLiterals: see Note [Fixity of (->)]
 
 {-# OPTIONS_HADDOCK print-explicit-runtime-reps #-}
+{-# OPTIONS_GHC -fdefines-known-key-names #-}
+  -- unpackCString# and C string friends
 
 -----------------------------------------------------------------------------
 -- |
