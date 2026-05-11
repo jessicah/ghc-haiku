@@ -599,6 +599,8 @@ even if we need pure access; note that wiring-in an Id requires all
 entities used in its definition *also* to be wired in, transitively
 and recursively.  This can be a huge pain.  The little trick
 documented here allows us to have the best of both worlds.
+(This has been improved with the new known-occ/keys work.
+ See Note [Overview of known entities] in GHC.Builtin.)
 
 Motivating example: unsafeCoerce#. See [Wiring in unsafeCoerce#] for the
 details.

@@ -616,7 +616,7 @@ dsLookupKnownOccId uniq = tyThingId <$> dsLookupKnownOccThing uniq
 --------------------------------------
 -- Lookups for known-key things
 
-dsLookupKnownKeyName :: KnownKey -> DsM Name
+dsLookupKnownKeyName :: HasDebugCallStack => KnownKey -> DsM Name
 dsLookupKnownKeyName uniq
   = do { rebindable_src <- dsGetKnownKeySource
        ; dsToIfL $
