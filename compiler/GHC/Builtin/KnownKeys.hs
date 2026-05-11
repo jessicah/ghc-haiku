@@ -416,17 +416,6 @@ bniVarQual str key = varQual gHC_INTERNAL_NUM_INTEGER (fsLit str) key
 -- End of ghc-bignum
 ---------------------------------
 
-
--- Class Typeable, and functions for constructing `Typeable` dictionaries
-starKindRepName, starArrStarKindRepName,
-  starArrStarArrStarKindRepName, constraintKindRepName :: Name
--- This is the Typeable 'Module' for GHC.Prim (which has no code, so we place in GHC.Types)
--- See Note [Grand plan for Typeable] in GHC.Tc.Instance.Typeable.
-starKindRepName        = varQual gHC_TYPES         (fsLit "krepStar")           starKindRepKey
-starArrStarKindRepName = varQual gHC_TYPES         (fsLit "krepStarArr")        starArrStarKindRepKey
-starArrStarArrStarKindRepName = varQual gHC_TYPES  (fsLit "krepStarArrStarArr") starArrStarArrStarKindRepKey
-constraintKindRepName  = varQual gHC_TYPES         (fsLit "krepConstraint")     constraintKindRepKey
-
 -- WithDict
 withDictClassName :: Name
 withDictClassName = clsQual gHC_MAGIC_DICT (fsLit "WithDict") withDictClassKey
