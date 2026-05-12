@@ -24,52 +24,6 @@ the big-num package or (for plugins) the ghc package.
    It's not necessary to know the uniques for these guys, only their names
 
 
-Note [Known-key names]   <---- LEGACY VERSION
-~~~~~~~~~~~~~~~~~~~~~~
-It is *very* important that the compiler gives wired-in things and
-things with "known-key" names the correct Uniques wherever they
-occur. We have to be careful about this in exactly two places:
-
-  1. When we parse some source code, renaming the AST better yield an
-     AST whose Names have the correct uniques
-
-  2. When we read an interface file, the read-in gubbins better have
-     the right uniques
-
-This is accomplished through a combination of mechanisms:
-
-  1. When parsing source code, the RdrName-decorated AST has some
-     RdrNames which are Exact. These are wired-in RdrNames where
-     we could directly tell from the parsed syntax what Name to
-     use. For example, when we parse a [] in a type and ListTuplePuns
-     are enabled, we can just insert (Exact listTyConName :: RdrName).
-
-     This is just an optimisation: it would be equally valid to output
-     Orig RdrNames that correctly record the module (and package) that
-     we expect the final Name to come from. The name would be looked up
-     in the OrigNameCache (see point 3).
-
-  2. The knownKeyNames (which consist of the basicKnownKeyNames from
-     the module, and those names reachable via the wired-in stuff from
-     GHC.Builtin.Types) are used to initialise the "OrigNameCache" in
-     GHC.Iface.Env.  This initialization ensures that when the type checker
-     or renamer (both of which use GHC.Iface.Env) look up an original name
-     (i.e. a pair of a Module and an OccName) for a known-key name
-     they get the correct Unique.
-
-     This is the most important mechanism for ensuring that known-key
-     stuff gets the right Unique, and is why it is so important to
-     place your known-key names in the appropriate lists.
-
-  3. For "infinite families" of known-key names (i.e. tuples and sums), we
-     have to be extra careful. Because there are an infinite number of
-     these things, we cannot add them to the list of known-key names
-     used to initialise the OrigNameCache. Instead, lookupOrigNameCache pretends
-     that these names are in the cache by using isInfiniteFamilyOrigName_maybe
-     before the actual lookup.
-     See Note [Infinite families of known-key names] for details.
-
-
 Note [Infinite families of known-key names]
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 Infinite families of known-key things (e.g. tuples and sums) pose a tricky
@@ -366,11 +320,6 @@ knownKeyTable
     , (mkVarOcc "integerTestBit#",           integerTestBitIdKey)
     , (mkVarOcc "integerShiftL#",            integerShiftLIdKey)
     , (mkVarOcc "integerShiftR#",            integerShiftRIdKey)
-    ]
-
-basicKnownKeyNames :: [Name]  -- See Note [Known-key names]
-basicKnownKeyNames
- = [
     ]
 
 

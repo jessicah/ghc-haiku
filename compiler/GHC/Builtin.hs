@@ -566,8 +566,7 @@ wiredInNames
                -- Actually the primop wrapper Ids have External Names, not WiredIn,
                -- but we still want to populate the OrigNameCache with them
 
-             -- ToDo: get rid of these
-             , basicKnownKeyNames
+             -- ROMES:ToDo: get rid of these
              , templateHaskellNames
              ]
     -- All of the names associated with a wired-in TyCon.
