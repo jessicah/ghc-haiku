@@ -40,7 +40,7 @@ import GHC.HsToCore.Docs
 
 import GHC.Tc.Types
 import GHC.Tc.Types.Origin ( Position(..), mkArgPos )
-import GHC.Tc.Utils.Monad  ( finalSafeMode, fixSafeInstances )
+import GHC.Tc.Utils.Monad  ( finalSafeMode, fixSafeInstances, getGblEnv, setEnvs )
 import GHC.Tc.Module ( runTcInteractive )
 
 import GHC.Core.Type
@@ -64,7 +64,7 @@ import GHC.Builtin.WiredIn.Prim
 import GHC.Builtin.WiredIn.Types
 import GHC.Builtin.WiredIn.Ids ( mkRepPolyIdConcreteTyVars )
 
-import GHC.Data.Maybe    ( expectJust )
+import GHC.Data.Maybe    ( expectJust, isJust, MaybeErr (..) )
 import GHC.Data.OrdList
 import GHC.Data.SizedSeq ( sizeSS )
 
@@ -99,6 +99,9 @@ import Data.IORef
 import GHC.Iface.Make (mkRecompUsageInfo)
 import GHC.Runtime.Interpreter (interpreterProfiled)
 import GHC.Types.Unique.FM
+import GHC.Iface.Load (KnownEntitySource(..), lookupKnownKeyName)
+import GHC.HsToCore.Types (DsGblEnv(..))
+import GHC.Types.Name.Env (emptyNameEnv)
 
 {-
 ************************************************************************
@@ -634,8 +637,8 @@ Here are the moving parts:
 
 - magicDefnsEnv allows for quick access to magicDefns.
 
-- magicDefnModules, built also from magicDefns, contains the modules that
-  need careful attention.
+- moduleHasMagicDefn, determines if the module being compiled has any
+  magicDefns (if so, needs careful attention).
 
 Note [Wiring in unsafeCoerce#]
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -685,9 +688,8 @@ patchMagicDefns :: OrdList (Id,CoreExpr)
 patchMagicDefns pairs
   -- optimization: check whether we're in a magic module before looking
   -- at all the ids
-  = do { this_mod <- getModule
-       ; magicDefnModules <- mkMagicDefnModules
-       ; if this_mod `elemModuleSet` magicDefnModules
+  = do { is_magic_mod <- moduleHasMagicDefn
+       ; if is_magic_mod
          then traverse patchMagicDefn pairs
          else return pairs }
 
@@ -712,10 +714,26 @@ magicDefns = [ (unsafeCoercePrimIdKey, mkUnsafeCoercePrimPair) ]
 magicDefnsEnv :: UniqFM KnownKey (Id -> CoreExpr -> DsM (Id, CoreExpr))
 magicDefnsEnv = listToUFM magicDefns
 
-mkMagicDefnModules :: DsM ModuleSet
-mkMagicDefnModules = do
-  mods <- mapM (fmap nameModule . dsLookupKnownKeyName . fst) magicDefns
-  pure $ mkModuleSet mods
+-- | Find if the current module defines any magic names
+moduleHasMagicDefn :: DsM Bool
+moduleHasMagicDefn = do
+  env      <- getGblEnv
+  this_mod <- getModule
+  -- Look for the magic names in scope. If found, check if this is the defining
+  -- module. Otherwise, it definitely isn't the defining module.
+  let
+    kes = KES_InScope { ke_mod = ds_mod env
+                      , ke_rdr_env = ds_gbl_rdr_env env
+                      , ke_gbl_type_env = ds_type_env env
+                      , ke_lcl_type_env = emptyNameEnv }
+    definesMagicName magicKey = do
+      mb_res <- lookupKnownKeyName magicKey kes
+      case mb_res of
+        Succeeded name -> return (nameModule name == this_mod)
+        Failed _ -> return False
+  dfns_magic <- setEnvs (ds_if_env env) $
+    mapM (definesMagicName . fst) magicDefns
+  pure $ any id dfns_magic
 
 mkUnsafeCoercePrimPair :: Id -> CoreExpr -> DsM (Id, CoreExpr)
 -- See Note [Wiring in unsafeCoerce#] for the defn we are creating here
