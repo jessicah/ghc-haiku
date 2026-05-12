@@ -719,21 +719,21 @@ moduleHasMagicDefn :: DsM Bool
 moduleHasMagicDefn = do
   env      <- getGblEnv
   this_mod <- getModule
-  -- Look for the magic names in scope. If found, check if this is the defining
-  -- module. Otherwise, it definitely isn't the defining module.
-  let
-    kes = KES_InScope { ke_mod = ds_mod env
-                      , ke_rdr_env = ds_gbl_rdr_env env
-                      , ke_gbl_type_env = ds_type_env env
-                      , ke_lcl_type_env = emptyNameEnv }
-    definesMagicName magicKey = do
-      mb_res <- lookupKnownKeyName magicKey kes
-      case mb_res of
-        Succeeded name -> return (nameModule name == this_mod)
-        Failed _ -> return False
-  dfns_magic <- setEnvs (ds_if_env env) $
-    mapM (definesMagicName . fst) magicDefns
-  pure $ any id dfns_magic
+  -- If module -fdefines-known-key-names, look for the magic names in scope and
+  -- check if this module is the magic name's module. If module doesn't
+  -- -fdefines-known-key-names, it certainly doesn't define magic names.
+  kksource <- dsGetKnownKeySource
+  case kksource of
+    KES_FromModule -> return False
+    kes@KES_InScope{} -> do
+      let definesMagicName magicKey = do
+            mb_res <- lookupKnownKeyName magicKey kes
+            case mb_res of
+              Succeeded name -> return (nameModule name == this_mod)
+              Failed _ -> return False
+      dfns_magic <- setEnvs (ds_if_env env) $
+        mapM (definesMagicName . fst) magicDefns
+      pure $ any id dfns_magic
 
 mkUnsafeCoercePrimPair :: Id -> CoreExpr -> DsM (Id, CoreExpr)
 -- See Note [Wiring in unsafeCoerce#] for the defn we are creating here

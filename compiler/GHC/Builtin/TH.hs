@@ -9,150 +9,13 @@ module GHC.Builtin.TH where
 import GHC.Prelude ()
 
 import GHC.Unit.Types
-import GHC.Types.Name( Name, KnownOcc, KnownKey, mk_known_key_name )
+import GHC.Types.Name( Name, KnownOcc, mk_known_key_name )
 import GHC.Types.Name.Occurrence
 import GHC.Types.Unique ( Unique )
 import GHC.Builtin.Uniques
 import GHC.Data.FastString
 
 import Language.Haskell.Syntax.Module.Name
-
-thKnownKeyTable :: [(OccName, KnownKey)]
-thKnownKeyTable
-  = [ (liftClassOcc, liftClassKey)
-    ]
-
-thKnownOccs :: [KnownOcc]
-thKnownOccs
-  = [ qTyConOcc, nameTyConOcc, fieldExpTyConOcc, patTyConOcc
-    , fieldPatTyConOcc, expTyConOcc, decTyConOcc, typeTyConOcc
-    , matchTyConOcc, clauseTyConOcc, funDepTyConOcc, predTyConOcc
-    , codeTyConOcc, injAnnTyConOcc, overlapTyConOcc, decsTyConOcc
-    , modNameTyConOcc, quasiQuoterTyConOcc
-    , liftIdOcc, unsafeCodeCoerceOcc
-    , charLOcc, stringLOcc, integerLOcc, intPrimLOcc, wordPrimLOcc
-    , floatPrimLOcc, doublePrimLOcc, rationalLOcc, stringPrimLOcc
-    , charPrimLOcc
-    , litPOcc, varPOcc, tupPOcc, unboxedTupPOcc, unboxedSumPOcc, conPOcc
-    , infixPOcc, tildePOcc, bangPOcc, asPOcc, wildPOcc, recPOcc, listPOcc
-    , sigPOcc, viewPOcc, typePOcc, invisPOcc, orPOcc
-    , matchOcc, fieldPatOcc, clauseOcc
-    , varEOcc, conEOcc, litEOcc, appEOcc, appTypeEOcc, infixEOcc, infixAppOcc
-    , sectionLOcc, sectionROcc, lamEOcc, lamCaseEOcc, lamCasesEOcc, tupEOcc
-    , unboxedTupEOcc, unboxedSumEOcc, condEOcc, multiIfEOcc, letEOcc
-    , caseEOcc, doEOcc, mdoEOcc, compEOcc, staticEOcc, unboundVarEOcc
-    , labelEOcc, implicitParamVarEOcc, getFieldEOcc, projectionEOcc, typeEOcc
-    , forallEOcc, forallVisEOcc, constrainedEOcc
-    , fieldExpOcc
-    , funDOcc, valDOcc, dataDOcc, newtypeDOcc, typeDataDOcc, tySynDOcc, classDOcc
-    , instanceWithOverlapDOcc, sigDOcc, kiSigDOcc, forImpDOcc, pragInlDOcc
-    , pragSpecDOcc, pragSpecInlDOcc, pragSpecEDOcc, pragSpecInlEDOcc
-    , pragSpecInstDOcc, pragRuleDOcc
-    , pragAnnDOcc, pragSCCFunDOcc, pragSCCFunNamedDOcc
-    , standaloneDerivWithStrategyDOcc, defaultSigDOcc, defaultDOcc
-    , dataInstDOcc, newtypeInstDOcc, tySynInstDOcc, dataFamilyDOcc
-    , openTypeFamilyDOcc, closedTypeFamilyDOcc, infixLWithSpecDOcc
-    , infixRWithSpecDOcc, infixNWithSpecDOcc, roleAnnotDOcc, patSynDOcc
-    , patSynSigDOcc, pragCompleteDOcc, implicitParamBindDOcc, pragOpaqueDOcc
-    , patQTyConOcc, expQTyConOcc, stmtTyConOcc, conTyConOcc, bangTypeTyConOcc
-    , varBangTypeTyConOcc, typeQTyConOcc, decsQTyConOcc, ruleBndrTyConOcc
-    , tySynEqnTyConOcc, roleTyConOcc, derivClauseTyConOcc, kindTyConOcc
-    , tyVarBndrUnitTyConOcc, tyVarBndrSpecTyConOcc, tyVarBndrVisTyConOcc
-    , derivStrategyTyConOcc
-    , guardedBOcc, normalBOcc
-    , normalGEOcc, patGEOcc
-    , bindSOcc, letSOcc, noBindSOcc, parSOcc, recSOcc
-    ]
-
-templateHaskellNames :: [Name]
--- The names that are implicitly mentioned by ``bracket''
--- Should stay in sync with the import list of GHC.HsToCore.Quote
-
-templateHaskellNames = [
-    newNameName,
-    mkNameName, mkNameG_vName, mkNameG_dName, mkNameG_tcName, mkNameG_fldName,
-    mkNameLName,
-    mkNameSName, mkNameQName,
-    mkModNameName,
-    unTypeName, unTypeCodeName,
-
-    -- Cxt
-    cxtName,
-
-    -- SourceUnpackedness
-    noSourceUnpackednessName, sourceNoUnpackName, sourceUnpackName,
-    -- SourceStrictness
-    noSourceStrictnessName, sourceLazyName, sourceStrictName,
-    -- Con
-    normalCName, recCName, infixCName, forallCName, gadtCName, recGadtCName,
-    -- Bang
-    bangName,
-    -- BangType
-    bangTypeName,
-    -- VarBangType
-    varBangTypeName,
-    -- PatSynDir (for pattern synonyms)
-    unidirPatSynName, implBidirPatSynName, explBidirPatSynName,
-    -- PatSynArgs (for pattern synonyms)
-    prefixPatSynName, infixPatSynName, recordPatSynName,
-    -- Type
-    forallTName, forallVisTName, varTName, conTName, infixTName, appTName,
-    appKindTName, equalityTName, tupleTName, unboxedTupleTName,
-    unboxedSumTName, arrowTName, mulArrowTName, listTName, sigTName, litTName,
-    promotedTName, promotedTupleTName, promotedNilTName, promotedConsTName,
-    wildCardTName, implicitParamTName,
-    -- TyLit
-    numTyLitName, strTyLitName, charTyLitName,
-    -- TyVarBndr
-    plainTVName, kindedTVName,
-    plainInvisTVName, kindedInvisTVName,
-    plainBndrTVName, kindedBndrTVName,
-    -- Specificity
-    specifiedSpecName, inferredSpecName,
-    -- Visibility
-    bndrReqName, bndrInvisName,
-    -- Role
-    nominalRName, representationalRName, phantomRName, inferRName,
-    -- Kind
-    starKName, constraintKName,
-    -- FamilyResultSig
-    noSigName, kindSigName, tyVarSigName,
-    -- InjectivityAnn
-    injectivityAnnName,
-    -- Callconv
-    cCallName, stdCallName, cApiCallName, primCallName, javaScriptCallName,
-    -- Safety
-    unsafeName,
-    safeName,
-    interruptibleName,
-    -- Inline
-    noInlineDataConName, inlineDataConName, inlinableDataConName,
-    -- RuleMatch
-    conLikeDataConName, funLikeDataConName,
-    -- Phases
-    allPhasesDataConName, fromPhaseDataConName, beforePhaseDataConName,
-    -- Overlap
-    overlappableDataConName, overlappingDataConName, overlapsDataConName,
-    incoherentDataConName,
-    -- NamespaceSpecifier
-    noNamespaceSpecifierDataConName, typeNamespaceSpecifierDataConName,
-    dataNamespaceSpecifierDataConName,
-    -- DerivStrategy
-    stockStrategyName, anyclassStrategyName,
-    newtypeStrategyName, viaStrategyName,
-    -- RuleBndr
-    ruleVarName, typedRuleVarName,
-    -- FunDep
-    funDepName,
-    -- TySynEqn
-    tySynEqnName,
-    -- AnnTarget
-    valueAnnotationName, typeAnnotationName, moduleAnnotationName,
-    -- DerivClause
-    derivClauseName,
-
-    -- Quasiquoting
-    quoteDecName, quoteTypeName, quoteExpName, quotePatName]
 
 thSyn, thMonad, thLib, qqLib, liftLib :: Module
 thSyn = mkTHModule (fsLit "GHC.Internal.TH.Syntax")
@@ -183,8 +46,7 @@ qqFld :: FastString -> Unique -> Name
 qqFld = mk_known_key_name (fieldName (fsLit "QuasiQuoter")) qqLib
 
 -------------------- TH.Syntax -----------------------
-liftClassOcc, quoteClassOcc :: KnownOcc
-liftClassOcc  = mkTcOcc "Lift"
+quoteClassOcc :: KnownOcc
 quoteClassOcc = mkTcOcc "Quote"
 
 qTyConOcc, nameTyConOcc, fieldExpTyConOcc, patTyConOcc,
@@ -663,9 +525,6 @@ dataNamespaceSpecifierDataConName =
 
 liftClassKey :: Unique
 liftClassKey = mkPreludeClassUnique 200
-
-quoteClassKey :: Unique
-quoteClassKey = mkPreludeClassUnique 201
 
 {- *********************************************************************
 *                                                                      *

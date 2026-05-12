@@ -63,7 +63,6 @@ import GHC.Prelude
 
 import GHC.Builtin.Modules
 import GHC.Builtin.Uniques
-import GHC.Builtin.TH( thKnownKeyTable )
 
 import GHC.Unit.Types
 
@@ -123,8 +122,7 @@ See Note [Overview of known entities] in GHC.Builtin
 
 knownKeyTable :: [(OccName, KnownKey)]
 knownKeyTable
-  = thKnownKeyTable ++
-    [ (mkTcOcc "IO", ioTyConKey)
+  = [ (mkTcOcc "IO", ioTyConKey)
 
      -- Classes
     , (mkTcOcc "Eq",           eqClassKey)
@@ -139,7 +137,8 @@ knownKeyTable
     , (mkTcOcc "Ix",           ixClassKey)
     , (mkTcOcc "Alternative",  alternativeClassKey)
     , (mkTcOcc "Typeable",     typeableClassKey)
-    , (mkTcOcc "Functor",     functorClassKey)
+    , (mkTcOcc "Functor",      functorClassKey)
+    , (mkTcOcc "Lift",         liftClassKey)
 
     -- Numeric classes
     , (mkTcOcc "Num",               numClassKey)
@@ -739,6 +738,9 @@ multMulTyConKey = mkPreludeTyConUnique 199
 ---------------- Template Haskell -------------------
 --      GHC.Builtin.TH: USES TyConUniques 200-299
 -----------------------------------------------------
+
+liftClassKey :: Unique
+liftClassKey = mkPreludeClassUnique 200
 
 ----------------------- SIMD ------------------------
 --      USES TyConUniques 300-399

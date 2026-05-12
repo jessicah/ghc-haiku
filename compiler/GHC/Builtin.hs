@@ -22,7 +22,7 @@
 
 module GHC.Builtin (
         -- * Main exports
-        wiredInNames, wiredInIds, ghcPrimIds, allKnownOccs,
+        wiredInNames, wiredInIds, ghcPrimIds,
         knownKeyTable, knownKeyOccMap, knownKeyUniqMap,
         knownKeyOccName, knownKeyOccName_maybe,
 
@@ -53,9 +53,7 @@ import GHC.Builtin.WiredIn.Types
 import GHC.Builtin.WiredIn.TypeLits ( typeNatTyCons )
 import GHC.Builtin.WiredIn.Ids ( wiredInIds, ghcPrimIds )
 import GHC.Builtin.WiredIn.Prim
-import GHC.Builtin.TH ( templateHaskellNames, thKnownOccs )
 import GHC.Builtin.KnownKeys
-import GHC.Builtin.KnownOccs( knownOccs, knownOccRdrNames )
 
 import GHC.Core.ConLike ( ConLike(..) )
 import GHC.Core.DataCon
@@ -64,7 +62,6 @@ import GHC.Core.TyCon
 
 import GHC.Types.Id
 import GHC.Types.Name
-import GHC.Types.Name.Reader( rdrNameOcc )
 import GHC.Types.Name.Env
 import GHC.Types.Unique
 import GHC.Types.Unique.FM
@@ -419,15 +416,6 @@ To make `wombat` into a known-key name, do the following.
   in scope by saying `import M( wombat )`.
 -}
 
-allKnownOccs :: OccSet
--- Used only for
---  (a) sanity checks
---  (b) suppressing unused-import warnings in `ghc-internal` and `base`
-allKnownOccs
-  = mkOccSet thKnownOccs `unionOccSets`
-    mkOccSet knownOccs   `unionOccSets`
-    mkOccSet (map rdrNameOcc knownOccRdrNames)
-
 {-
 ************************************************************************
 *                                                                      *
@@ -565,9 +553,6 @@ wiredInNames
              , map (idName . primOpWrapperId) allThePrimOps
                -- Actually the primop wrapper Ids have External Names, not WiredIn,
                -- but we still want to populate the OrigNameCache with them
-
-             -- ROMES:ToDo: get rid of these
-             , templateHaskellNames
              ]
     -- All of the names associated with a wired-in TyCon.
     -- This includes the TyCon itself, its DataCons and promoted TyCons.

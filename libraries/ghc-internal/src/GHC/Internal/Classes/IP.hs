@@ -25,7 +25,7 @@
 --
 -----------------------------------------------------------------------------
 
-module GHC.Internal.Classes.IP( IP(..)) where
+module GHC.Internal.Classes.IP( IP(..) ) where
 
 import GHC.Internal.Types
 

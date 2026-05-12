@@ -703,6 +703,12 @@ getSymbolTable bh name_cache
                 ; writeArray mut_arr (fromIntegral i) name
                 ; return new_cache }
 
+-- ROMES:TODO: KILL THIS from here to the end.
+-- We no longer put uniques for known-occ names anymore, they'll be looked up
+-- in the table.
+-- No uniques in interface files!
+
+
 -- Note [Symbol table representation of names]
 -- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 -- An occurrence of a name in an interface file is serialized as a single 32-bit

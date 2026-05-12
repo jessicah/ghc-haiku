@@ -122,31 +122,6 @@ primOpRdrName op = getRdrName (primOpId op)
 *                                                                      *
 ********************************************************************* -}
 
-knownOccs :: [KnownOcc]
--- Used only for sanity-checks
--- Sadly incomplete .. is it worth it?  See fromEnum_REDR etc....
-knownOccs
-  = [ composeIdOcc
-    , rationalTyConOcc
-
-    -- Enum class ops
-    , enumFromClassOpOcc, enumFromThenClassOpOcc
-    , enumFromToClassOpOcc, enumFromThenToClassOpOcc
-
-    -- Static
-    , fromStaticPtrClassOpOcc
-
-    -- Typeable stuff
-    , someTypeRepTyConOcc, someTypeRepDataConOcc, mkTrConOcc, mkTrAppCheckedOcc
-    , mkTrFunOcc, typeRepIdOcc, typeNatTypeRepOcc, typeSymbolTypeRepOcc
-    , typeCharTypeRepOcc, typeLitSymbolDataConOcc, typeLitNatDataConOcc
-    , typeLitCharDataConOcc
-    , trModuleTyConOcc, trModuleDataConOcc, trNameSDataConOcc, trTyConTyConOcc
-    , trTyConDataConOcc, kindRepTyConOcc, kindRepTyConAppDataConOcc, kindRepVarDataConOcc
-    , kindRepAppDataConOcc, kindRepFunDataConOcc, kindRepTypeDataConOcc
-    , kindRepTypeLitSDataConOcc
-    ]
-
 eqClassOpOcc, negateClassOpOcc, minusClassOpOcc, geClassOpOcc, toListClassOpOcc,
   fromListNClassOpOcc, fromListClassOpOcc, fromLabelClassOpOcc,
   setFieldClassOpOcc, fromStringClassOpOcc :: KnownOcc
@@ -354,18 +329,6 @@ emptyExceptionContextIdOcc = mkVarOcc "emptyExceptionContext"
         Known-occ RdrNames
 *                                                                      *
 ********************************************************************* -}
-
-knownOccRdrNames :: [RdrName]
-knownOccRdrNames
-  = [ toDyn_RDR, compose_RDR
-    , appE_RDR, lift_RDR, liftTyped_RDR
-    , enumFrom_RDR, enumFromTo_RDR, enumFromThen_RDR, enumFromThenTo_RDR
-    , fromEnum_RDR, toEnum_RDR, toEnumError_RDR, succError_RDR
-    , predError_RDR, enumIntToWord_RDR, succ_RDR, pred_RDR
-    , minBound_RDR, maxBound_RDR
-    , times_RDR, plus_RDR, and_RDR, not_RDR, range_RDR, inRange_RDR, index_RDR
-    , unsafeIndex_RDR, unsafeRangeSize_RDR
-    ]
 
 main_RDR_Unqual    :: RdrName
 main_RDR_Unqual = mkUnqual varName (fsLit "main")

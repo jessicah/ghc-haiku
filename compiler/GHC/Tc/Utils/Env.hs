@@ -1128,7 +1128,7 @@ tcGetDefaultTys
         ; user_defaults <- getDeclaredDefaultTys -- User-supplied defaults
         ; this_module <- tcg_mod <$> getGblEnv
         ; let this_unit = moduleUnit this_module
-        ; if this_unit == ghcInternalUnit
+        ; if this_unit == ghcInternalUnit -- if we wanted, this needn't be about ghc-internal
           -- see Remark [No built-in defaults in ghc-internal]
           -- in Note [Builtin class defaults] in GHC.Tc.Utils.Env
           then return (user_defaults, extended_defaults)
