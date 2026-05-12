@@ -153,7 +153,7 @@ handle_tick(int unused STG_UNUSED)
                                      RtsFlags.MiscFlags.tickInterval;
 #if defined(THREADED_RTS)
               wakeUpRts();
-              // The scheduler will call stopTimer() when it has done
+              // The scheduler will call pauseTimer() when it has done
               // the GC.
 #endif
           } else {
@@ -165,10 +165,10 @@ handle_tick(int unused STG_UNUSED)
 #if defined(PROFILING)
               if (!(RtsFlags.ProfFlags.doHeapProfile
                     || RtsFlags.CcFlags.doCostCentres)) {
-                  stopTimer();
+                  pauseTimer();
               }
 #else
-              stopTimer();
+              pauseTimer();
 #endif
           }
       } else {
@@ -181,8 +181,7 @@ handle_tick(int unused STG_UNUSED)
   }
 }
 
-void
-initTimer(void)
+void initTimer(void)
 {
 #if defined(HAVE_PREEMPTION)
     initProfTimer();
@@ -193,36 +192,61 @@ initTimer(void)
 #endif
 }
 
-void
-startTimer(void)
-{
-#if defined(HAVE_PREEMPTION)
-    if (SEQ_CST_SUB_ALWAYS(&timer_disabled, 1) == 0) {
-        if (RtsFlags.MiscFlags.tickInterval != 0) {
-            startTicker();
-        }
-    }
-#endif
-}
+/* Deprecated exported functions. Now no-ops.
+ * Historically they were used by the process and unix libraries to disable
+ * the signal-based interval timer, since otherwise the timer signal would
+ * keep going off in the child process and confusing everything. The interval
+ * timer no longer uses signals, so there is no need any more for libraries to
+ * disable the timer. Also, the timer internal API has changed.
+ */
+void stopTimer(void)  { /* no-op */ }
+void startTimer(void) { /* no-op */ }
 
-void
-stopTimer(void)
-{
-#if defined(HAVE_PREEMPTION)
-    if (SEQ_CST_ADD_ALWAYS(&timer_disabled, 1) == 1) {
-        if (RtsFlags.MiscFlags.tickInterval != 0) {
-            stopTicker();
-        }
-    }
-#endif
-}
-
-void
-exitTimer (bool wait)
+void unblockTimer(void)
 {
 #if defined(HAVE_PREEMPTION)
     if (RtsFlags.MiscFlags.tickInterval != 0) {
-        exitTicker(wait);
+        if (SEQ_CST_SUB_ALWAYS(&timer_disabled, 1) == 0) {
+            unblockTicker();
+        }
+    }
+#endif
+}
+
+void blockTimer(void)
+{
+#if defined(HAVE_PREEMPTION)
+    if (RtsFlags.MiscFlags.tickInterval != 0) {
+        if (SEQ_CST_ADD_ALWAYS(&timer_disabled, 1) == 1) {
+            blockTicker();
+        }
+    }
+#endif
+}
+
+void pauseTimer(void)
+{
+#if defined(HAVE_PREEMPTION)
+    if (RtsFlags.MiscFlags.tickInterval != 0) {
+        pauseTicker();
+    }
+#endif
+}
+
+void unpauseTimer(void)
+{
+#if defined(HAVE_PREEMPTION)
+    if (RtsFlags.MiscFlags.tickInterval != 0) {
+        unpauseTicker();
+    }
+#endif
+}
+
+void exitTimer (void)
+{
+#if defined(HAVE_PREEMPTION)
+    if (RtsFlags.MiscFlags.tickInterval != 0) {
+        exitTicker();
     }
 #endif
 }

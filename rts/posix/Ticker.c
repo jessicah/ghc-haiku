@@ -103,120 +103,212 @@
 #include <unistd.h>
 #include <fcntl.h>
 
-static Time itimer_interval = DEFAULT_TICK_INTERVAL;
+static Time ticker_interval = DEFAULT_TICK_INTERVAL;
 
-// Should we be firing ticks?
-// Writers to this must hold the mutex below.
-static bool stopped = false;
+// Atomic variable used by client threads to communicate their request to the
+// ticker thread to block the ticks.
+static int block_request_count;
 
-// should the ticker thread exit?
-// This can be set without holding the mutex.
-static bool exited = true;
+// Condition, mutex and cond var to communicate confirmation that the ticker is
+// indeed blocked.
+static bool block_confirmed; // must hold the mutex to get/set
+static Mutex block_confirmed_mutex;
+static Condition block_confirmed_cond;
 
-// Signaled when we want to (re)start the timer
-static Condition start_cond;
-static Mutex mutex;
-static OSThreadId thread;
+// Atomic variable used by client threads to communicate that they want the
+// ticker thread to pause. This communication is one-way, with no
+// acknowledgement.
+static bool pause_request;
 
-// fds for interrupting the ticker
-static int interruptfd_r = -1, interruptfd_w = -1;
+// Atomic variable used by other threads to communicate that they want the
+// ticker thread to exit.
+static bool exit_request;
+// Used to wait for the ticker thread to terminate after asking it to exit.
+static OSThreadId ticker_thread_id;
 
-static void *itimer_thread_func(void *_handle_tick)
+// Fds used with sendFdWakeup to notify the ticker thread that any of the
+// *_request variables above have been set.
+static int notifyfd_r = -1, notifyfd_w = -1;
+
+
+// Synchronous, request and confirm. Not idempotent.
+// Request the ticker to stop ticking, and wait until it confirms
+// this. This guarantees no more ticks after this returns.
+void blockTicker(void)
+{
+    // Request
+    // atomic increment with release memory order
+    RELEASE_ADD_ALWAYS(&block_request_count, 1);
+
+    OS_ACQUIRE_LOCK(&block_confirmed_mutex);
+    if (!block_confirmed) {
+        // Avoid notifying if it's not necessary. This always happens during
+        // rts startup, since initTicker starts in the blocked state and then
+        // moreCapabilities() uses block/unblockTicker.
+        sendFdWakeup(notifyfd_w);
+    }
+    // Wait for confirmation
+    while (!block_confirmed) {
+        waitCondition(&block_confirmed_cond, &block_confirmed_mutex);
+    }
+    OS_RELEASE_LOCK(&block_confirmed_mutex);
+}
+
+// Asynchronous request. Not idempotent.
+void unblockTicker(void)
+{
+    // Request
+    RELEASE_SUB_ALWAYS(&block_request_count, 1);
+    sendFdWakeup(notifyfd_w);
+}
+
+// Asynchronous request. Idempotent.
+void pauseTicker(void)
+{
+    RELEASE_STORE_ALWAYS(&pause_request, true);
+    sendFdWakeup(notifyfd_w);
+}
+
+// Asynchronous request. Idempotent.
+void unpauseTicker(void)
+{
+    RELEASE_STORE_ALWAYS(&pause_request, false);
+    sendFdWakeup(notifyfd_w);
+}
+
+// Synchronous. Not idempotent.
+// The ticker is guaranteed stopped after this.
+void exitTicker(void)
+{
+    ASSERT(!RELAXED_LOAD_ALWAYS(&exit_request));
+    RELEASE_STORE_ALWAYS(&exit_request, true);
+    sendFdWakeup(notifyfd_w);
+
+    // wait for ticker thread to terminate
+    if (pthread_join(ticker_thread_id, NULL)) {
+        sysErrorBelch("Ticker: Failed to join: %s", strerror(errno));
+    }
+    closeFdWakeup(notifyfd_r, notifyfd_w);
+    closeMutex(&block_confirmed_mutex);
+    closeCondition(&block_confirmed_cond);
+}
+
+#if defined(HAVE_DECL_PPOLL) && HAVE_DECL_PPOLL == 1
+typedef struct timespec timeout;  // for ppoll()
+typedef struct { struct pollfd pollfds[1]; } fdset;
+#else
+typedef struct timeval timeout;   // for select()
+typedef struct { int fd; fd_set selectfds; } fdset; // need to stash fd
+#endif
+
+// local helpers, to hide the difference between ppoll() and select()
+static void poll_init_timeout(timeout *tv, Time t);
+static void poll_init_fdset(fdset *fds, int fd); // single fd only
+// These two return: >0 if fd ready, ==0 if timeout, <0 if error
+static int poll_no_timeout(fdset *fdset);
+static int poll_with_timeout(fdset *fdset, timeout *t);
+
+static void *ticker_thread_func(void *_handle_tick)
 {
     TickProc handle_tick = _handle_tick;
 
-#if defined(HAVE_DECL_PPOLL) && HAVE_DECL_PPOLL == 1
-    struct pollfd pollfds[1];
+    // Thread-local view of our state. We compare these with the corresponding
+    // atomic shared variables used to request state changes.
+    bool blocked = true; // compare to atomic shared var block_request_count
+    bool paused  = false; // updated from atomic shared var pause_request
+    bool exit    = false; // updated from atomic shared var exit_request
 
-    pollfds[0].fd = interruptfd_r;
-    pollfds[0].events = POLLIN;
+    timeout timeout;
+    fdset fdset;
+    poll_init_timeout(&timeout, ticker_interval);
+    poll_init_fdset(&fdset, notifyfd_r);
 
-    struct timespec ts = { .tv_sec  = TimeToSeconds(itimer_interval)
-                         , .tv_nsec = TimeToNS(itimer_interval) % 1000000000
-                         };
-#else
-    fd_set selectfds;
-    FD_ZERO(&selectfds);
-    FD_SET(interruptfd_r, &selectfds);
+    while (!exit) {
 
-    struct timeval tv = { .tv_sec  = TimeToSeconds(itimer_interval)
-                                     /* convert remainder time in nanoseconds
-                                        to microseconds, rounding up: */
-                        , .tv_usec = ((TimeToNS(itimer_interval) % 1000000000)
-                                     + 999) / 1000
-                        };
-#endif
-
-    // Relaxed is sufficient: If we don't see that exited was set in one iteration we will
-    // see it next time.
-    while (!RELAXED_LOAD_ALWAYS(&exited)) {
-
-#if defined(HAVE_DECL_PPOLL) && HAVE_DECL_PPOLL == 1
-        int nfds   = 1;
-        int nready = ppoll(pollfds, nfds, &ts, NULL);
-#else
-        struct timeval tv_tmp = tv; // copy since select may change this value.
-        int nfds   = interruptfd_r+1;
-        int nready = select(nfds, &selectfds, NULL, NULL, &tv_tmp);
-#endif
-        // In either case (ppoll or select), the result nready is the number
-        // of fds that are ready.
-        if (RTS_LIKELY(nready == 0)) {
-            // Timer expired, not interrupted, continue.
-        } else if (nready > 0) {
-            // We only monitor one fd (the interruptfd_r), so we know
-            // it is that fd that is ready without any further checks.
-            collectFdWakeup(interruptfd_r);
-            // No further action needed, continue on to handling the final tick
-            // and then stop.
-
-            // Note that we rely on sendFdWakeup and select/poll to provide the
-            // happens-before relation. So if 'exited' was set before calling
-            // sendFdWakeup, then we should be able to reliably read it after.
-            // And thus reading 'exited' in the while loop guard is ok.
+        int notify;
+        if (blocked || paused) {
+            notify = poll_no_timeout(&fdset);
         } else {
+            notify = poll_with_timeout(&fdset, &timeout);
+        }
+
+        if (RTS_LIKELY(notify == 0)) {
+            // The time expired, no state change notification.
+            handle_tick(0);
+
+        } else if (notify > 0) {
+            // State change notification, check the request variables.
+
+            // We rely on sendFdWakeup and select/poll to provide the
+            // happens-before relation. So if the request variables are set
+            // before calling sendFdWakeup, then we should be able to reliably
+            // read them here afterwards.
+            collectFdWakeup(notifyfd_r);
+
+            paused = ACQUIRE_LOAD_ALWAYS(&pause_request);
+            exit   = RELAXED_LOAD_ALWAYS(&exit_request);
+            int block_request_count_snapshot =
+                     ACQUIRE_LOAD_ALWAYS(&block_request_count);
+
+            if (block_request_count_snapshot > 0 && !blocked) {
+                // State change: !blocked -> blocked
+                blocked = true; // local state
+
+                // confirm to requesting thread(s)
+                OS_ACQUIRE_LOCK(&block_confirmed_mutex);
+                block_confirmed = true;
+                // Must use broadcastCondition not signalCondition since there
+                // could be concurrent requesting threads.
+                broadcastCondition(&block_confirmed_cond);
+                OS_RELEASE_LOCK(&block_confirmed_mutex);
+
+            } else if (block_request_count_snapshot == 0 && blocked) {
+                // State change: blocked -> !blocked
+                blocked = false; // local state
+
+                OS_ACQUIRE_LOCK(&block_confirmed_mutex);
+                block_confirmed = false;
+                OS_RELEASE_LOCK(&block_confirmed_mutex);
+            }
+
+        } else if (errno != EINTR) {
             // While the RTS attempts to mask signals, some foreign libraries
             // that rely on signal delivery may unmask them. Consequently we
             // may see EINTR. See #24610.
-            if (errno != EINTR) {
-                sysErrorBelch("Ticker: poll failed: %s", strerror(errno));
-            }
-        }
-
-        // first try a cheap test
-        if (RELAXED_LOAD_ALWAYS(&stopped)) {
-            OS_ACQUIRE_LOCK(&mutex);
-            // should we really stop?
-            if (stopped) {
-                waitCondition(&start_cond, &mutex);
-            }
-            OS_RELEASE_LOCK(&mutex);
-        } else {
-            handle_tick(0);
+            sysErrorBelch("Ticker: poll failed: %s", strerror(errno));
         }
     }
 
     return NULL;
 }
 
+/* Initialise the ticker on startup or re-initialise the ticker after a fork().
+ * In the fork case, the thread will not be present, but fds are inherited.
+ *
+ * The ticker is started in the blocked state. A single unblockTicker should
+ * be used to unblock.
+ */
 void
 initTicker (Time interval, TickProc handle_tick)
 {
-    itimer_interval = interval;
-    stopped = true;
-    exited = false;
+    ticker_interval     = interval;
+    block_request_count = 1;
+    pause_request       = false;
+    exit_request        = false;
+
 #if defined(HAVE_SIGNAL_H)
     sigset_t mask, omask;
     int sigret;
 #endif
     int ret;
 
-    initCondition(&start_cond);
-    initMutex(&mutex);
+    block_confirmed = true;
+    initMutex(&block_confirmed_mutex);
+    initCondition(&block_confirmed_cond);
 
     /* Open the interrupt fd synchronously.
      *
-     * We used to do it in itimer_thread_func (i.e. in the timer thread) but it
+     * We used to do it in ticker_thread_func (i.e. in the timer thread) but it
      * meant that some user code could run before it and get confused by the
      * allocation of the timerfd.
      *
@@ -226,11 +318,11 @@ initTicker (Time interval, TickProc handle_tick)
      * descriptor closed by the first call! (see #20618)
      */
 
-    if (interruptfd_r != -1) {
+    if (notifyfd_r != -1) {
         // don't leak the old file descriptors after a fork (#25280)
-        closeFdWakeup(interruptfd_r, interruptfd_w);
+        closeFdWakeup(notifyfd_r, notifyfd_w);
     }
-    newFdWakeup(&interruptfd_r, &interruptfd_w);
+    newFdWakeup(&notifyfd_r, &notifyfd_w);
 
     /*
      * Create the thread with all blockable signals blocked, leaving signal
@@ -242,7 +334,7 @@ initTicker (Time interval, TickProc handle_tick)
     sigfillset(&mask);
     sigret = pthread_sigmask(SIG_SETMASK, &mask, &omask);
 #endif
-    ret = createAttachedOSThread(&thread, "ghc_ticker", itimer_thread_func, (void*)handle_tick);
+    ret = createAttachedOSThread(&ticker_thread_id, "ghc_ticker", ticker_thread_func, (void*)handle_tick);
 #if defined(HAVE_SIGNAL_H)
     if (sigret == 0)
         pthread_sigmask(SIG_SETMASK, &omask, NULL);
@@ -253,47 +345,65 @@ initTicker (Time interval, TickProc handle_tick)
     }
 }
 
-void
-startTicker(void)
+/* Implementation of the local helpers, to hide the difference between ppoll()
+ * and select().
+ */
+#if defined(HAVE_DECL_PPOLL) && HAVE_DECL_PPOLL == 1
+static void poll_init_timeout(timeout *tv, Time t)
 {
-    OS_ACQUIRE_LOCK(&mutex);
-    RELAXED_STORE(&stopped, false);
-    signalCondition(&start_cond);
-    OS_RELEASE_LOCK(&mutex);
+    tv->tv_sec  = TimeToSeconds(t);
+    tv->tv_nsec = TimeToNS(t) % 1000000000;
 }
 
-/* There may be at most one additional tick fired after a call to this */
-void
-stopTicker(void)
+static void poll_init_fdset(fdset *fds, int fd)
 {
-    OS_ACQUIRE_LOCK(&mutex);
-    RELAXED_STORE(&stopped, true);
-    OS_RELEASE_LOCK(&mutex);
+    fds->pollfds[0].fd = fd;
+    fds->pollfds[0].events = POLLIN;
 }
 
-/* There may be at most one additional tick fired after a call to this */
-void
-exitTicker (bool wait)
+static int poll_no_timeout(fdset *fds)
 {
-    ASSERT(!SEQ_CST_LOAD(&exited));
-    SEQ_CST_STORE(&exited, true);
-    // ensure that ticker wakes up if stopped
-    startTicker();
-    sendFdWakeup(interruptfd_w);
-
-    // wait for ticker to terminate if necessary
-    if (wait) {
-        if (pthread_join(thread, NULL)) {
-            sysErrorBelch("Ticker: Failed to join: %s", strerror(errno));
-        }
-        closeFdWakeup(interruptfd_r, interruptfd_w);
-        closeMutex(&mutex);
-        closeCondition(&start_cond);
-    } else {
-        pthread_detach(thread);
-    }
+    int nfds = 1;
+    return ppoll(fds->pollfds, nfds, NULL, NULL);
 }
 
+static int poll_with_timeout(fdset *fds, timeout *ts)
+{
+    int nfds = 1;
+    return ppoll(fds->pollfds, nfds, ts, NULL);
+}
+
+#else // select()
+
+static void poll_init_timeout(timeout *tv, Time t)
+{
+    tv->tv_sec  = TimeToSeconds(t);
+   /* convert remainder time in nanoseconds to microseconds, rounding up: */
+    tv->tv_usec = ((TimeToNS(t) % 1000000000) + 999) / 1000;
+}
+
+static void poll_init_fdset(fdset *fds, int fd)
+{
+    FD_ZERO(&fds->selectfds);
+    FD_SET(fd, &fds->selectfds);
+    fds->fd = fd;
+}
+
+static int poll_no_timeout(fdset *fds)
+{
+    int nfds = fds->fd+1;
+    return select(nfds, &fds->selectfds, NULL, NULL, NULL);
+}
+
+static int poll_with_timeout(fdset *fds, timeout *tv)
+{
+    struct timeval tv_tmp = *tv; // copy since select may change this value.
+    int nfds = fds->fd+1;
+    return select(nfds, &fds->selectfds, NULL, NULL, &tv_tmp);
+}
+#endif
+
+/* This is obsolete, but is used in the unix package for now */
 int
 rtsTimerSignal(void)
 {

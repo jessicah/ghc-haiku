@@ -1,0 +1,13 @@
+section: rts
+issues: #27105
+mrs: !16023
+synopsis: RTS stopTicker is asynchronous, but is used relying on it being synchronous.
+description: {
+  As a result of the fix, the exported RTS APIs `stopTimer` and `startTimer`
+  are now no-ops and are deprecated. They were called at least by the process
+  and unix libraries. No replacement is needed.
+
+  They were used by libraries to temporarily block the RTS's use of the timer
+  signal. These functions no longer have a purpose since the RTS interval
+  timer no longer uses signals.
+}

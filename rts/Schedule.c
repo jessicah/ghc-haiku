@@ -454,7 +454,7 @@ run_thread:
         prev = setRecentActivity(ACTIVITY_YES);
         if (prev == ACTIVITY_DONE_GC) {
 #if !defined(PROFILING)
-            startTimer();
+            unpauseTimer();
 #endif
         }
         break;
@@ -1935,7 +1935,7 @@ delete_threads_and_gc:
             // it will get re-enabled if we run any threads after the GC.
             setRecentActivity(ACTIVITY_DONE_GC);
 #if !defined(PROFILING)
-            stopTimer();
+            pauseTimer();
 #endif
             break;
         }
@@ -2100,7 +2100,7 @@ forkProcess(HsStablePtr *entry
     ACQUIRE_LOCK(&all_tasks_mutex);
 #endif
 
-    stopTimer(); // See #4074
+    blockTimer(); // See #4074
 
 #if defined(TRACING)
     flushAllCapsEventsBufs(); // so that child won't inherit dirty file buffers
@@ -2110,7 +2110,7 @@ forkProcess(HsStablePtr *entry
 
     if (pid) { // parent
 
-        startTimer(); // #4074
+        unblockTimer(); // #4074
 
         RELEASE_LOCK(&sched_mutex);
         RELEASE_LOCK(&sm_mutex);
@@ -2224,8 +2224,9 @@ forkProcess(HsStablePtr *entry
             generations[g].threads = END_TSO_QUEUE;
         }
 
-        // On Unix, all timers are reset in the child, so we need to start
-        // the timer again.
+        // The timer thread is not present in the child process, so we need
+        // to initialise the timer again. Note that the timer is in a blocked
+        // state when we re-init, and this is permitted.
         initTimer();
 
         // TODO: need to trace various other things in the child
@@ -2236,7 +2237,7 @@ forkProcess(HsStablePtr *entry
 
         // start timer after the IOManager is initialized
         // (the idle GC may wake up the IOManager)
-        startTimer();
+        unblockTimer();
 
         // Install toplevel exception handlers, so interruption
         // signal will be sent to the main thread.
@@ -2307,7 +2308,7 @@ setNumCapabilities (uint32_t new_n_capabilities USED_IF_THREADS)
     // N.B. We must stop the interval timer while we are changing the
     // capabilities array lest handle_tick may try to context switch
     // an old capability. See #17289.
-    stopTimer();
+    blockTimer();
 
     stopAllCapabilities(&cap, task);
 
@@ -2394,7 +2395,7 @@ setNumCapabilities (uint32_t new_n_capabilities USED_IF_THREADS)
     // Notify IO manager that the number of capabilities has changed.
     notifyIOManagerCapabilitiesChanged(&cap);
 
-    startTimer();
+    unblockTimer();
 
     rts_unlock(cap);
 

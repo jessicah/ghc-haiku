@@ -9,10 +9,14 @@
 #include <stdio.h>
 #include <process.h>
 
+static Time tick_interval = 0;
 static TickProc tick_proc = NULL;
+
+static Mutex lock; // To protect the timer and state vars below
 static HANDLE timer_queue = NULL;
 static HANDLE timer       = NULL;
-static Time tick_interval = 0;
+static int blocked_count;
+static bool paused;
 
 static VOID CALLBACK tick_callback(
   PVOID lpParameter STG_UNUSED,
@@ -39,9 +43,13 @@ static VOID CALLBACK tick_callback(
 void
 initTicker (Time interval, TickProc handle_tick)
 {
+    ASSERT(timer_queue == NULL);
     tick_interval = interval;
     tick_proc = handle_tick;
 
+    OS_INIT_LOCK(&lock);
+    blocked_count = 1; // starts blocked
+    paused = false;
     timer_queue = CreateTimerQueue();
     if (timer_queue == NULL) {
         sysErrorBelch("CreateTimerQueue");
@@ -49,39 +57,88 @@ initTicker (Time interval, TickProc handle_tick)
     }
 }
 
-void
-startTicker(void)
-{
-    BOOL r;
-
-    r = CreateTimerQueueTimer(&timer,
-                              timer_queue,
-                              tick_callback,
-                              0,
-                              0,
-                              TimeToMS(tick_interval), // ms
-                              WT_EXECUTEINTIMERTHREAD);
+static void startTicker(void) {
+    ASSERT(timer_queue != NULL && timer == NULL);
+    BOOL r = CreateTimerQueueTimer(&timer,
+                                   timer_queue,
+                                   tick_callback,
+                                   0,
+                                   0,
+                                   TimeToMS(tick_interval), // ms
+                                   WT_EXECUTEINTIMERTHREAD);
     if (r == 0) {
         sysErrorBelch("CreateTimerQueueTimer");
         stg_exit(EXIT_FAILURE);
     }
+    ASSERT(timer != NULL);
 }
 
-void
-stopTicker(void)
-{
-    if (timer_queue != NULL && timer != NULL) {
-        DeleteTimerQueueTimer(timer_queue, timer, NULL);
-        timer = NULL;
-    }
+static void stopTicker(bool synchronous) {
+    ASSERT(timer_queue != NULL && timer != NULL);
+    // From the docs for DeleteTimerQueueTimer
+    // If this parameter is INVALID_HANDLE_VALUE, the function waits for any
+    // running timer callback functions to complete before returning.
+    HANDLE completion = synchronous ? INVALID_HANDLE_VALUE : NULL;
+    DeleteTimerQueueTimer(timer_queue, timer, completion);
+    timer = NULL;
 }
 
-void
-exitTicker (bool wait)
+// Synchronous. Not idempotent.
+void blockTicker(void)
 {
-    stopTicker();
-    if (timer_queue != NULL) {
-        DeleteTimerQueueEx(timer_queue, wait ? INVALID_HANDLE_VALUE : NULL);
-        timer_queue = NULL;
+    OS_ACQUIRE_LOCK(&lock);
+    if (blocked_count == 0 && !paused) {
+        stopTicker(true /* synchronous */);
     }
+    blocked_count++;
+    OS_RELEASE_LOCK(&lock);
+}
+
+// Asynchronous. Not idempotent.
+void unblockTicker(void)
+{
+    OS_ACQUIRE_LOCK(&lock);
+    if (blocked_count == 1 && !paused) {
+        startTicker();
+    }
+    blocked_count--;
+    OS_RELEASE_LOCK(&lock);
+}
+
+// Asynchronous. Idempotent.
+void pauseTicker(void)
+{
+    OS_ACQUIRE_LOCK(&lock);
+    if (!paused && blocked_count == 0) {
+        /* pauseTicker is called from within the handle_tick, so stopping
+         * the ticker here /must/ be asynchronous or we will deadlock! */
+        stopTicker(false /* asynchronous */);
+    }
+    paused = true;
+    OS_RELEASE_LOCK(&lock);
+}
+
+// Asynchronous. Idempotent.
+void unpauseTicker(void)
+{
+    OS_ACQUIRE_LOCK(&lock);
+    if (paused && blocked_count == 0) {
+        startTicker();
+    }
+    paused = false;
+    OS_RELEASE_LOCK(&lock);
+}
+
+void exitTicker(void)
+{
+    ASSERT(timer_queue != NULL);
+    blockTicker();
+    // From the docs for DeleteTimerQueueEx:
+    //   If this parameter is INVALID_HANDLE_VALUE, the function waits
+    //   for all callback functions to complete before returning.
+    // This is a belt-and-braces approach to ensuring exitTicker is synchronous,
+    // since blockTicker() is already synchronous and there's only one timer.
+    HANDLE completion = INVALID_HANDLE_VALUE;
+    DeleteTimerQueueEx(timer_queue, completion);
+    timer_queue = NULL;
 }
