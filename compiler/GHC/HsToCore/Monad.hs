@@ -26,7 +26,7 @@ module GHC.HsToCore.Monad (
         dsLookupGlobal, dsLookupGlobalId, dsLookupTyCon,
         dsLookupDataCon, dsLookupConLike,
         dsLookupKnownKeyTyCon, dsLookupKnownKeyDataCon, dsLookupKnownKeyId,
-        dsLookupKnownKeyName, dsLookupKnownOccName,
+        dsLookupKnownKeyName, dsLookupKnownOccName, dsGetKnownKeySource,
         dsLookupKnownOccId, dsLookupKnownOccTyCon, dsLookupKnownOccDataCon,
 
         DsMetaEnv, DsMetaVal(..), dsGetMetaEnv, dsLookupMetaEnv, dsExtendMetaEnv,

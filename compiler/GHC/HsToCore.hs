@@ -64,7 +64,7 @@ import GHC.Builtin.WiredIn.Prim
 import GHC.Builtin.WiredIn.Types
 import GHC.Builtin.WiredIn.Ids ( mkRepPolyIdConcreteTyVars )
 
-import GHC.Data.Maybe    ( expectJust, isJust, MaybeErr (..) )
+import GHC.Data.Maybe    ( expectJust, MaybeErr (..) )
 import GHC.Data.OrdList
 import GHC.Data.SizedSeq ( sizeSS )
 
@@ -101,7 +101,6 @@ import GHC.Runtime.Interpreter (interpreterProfiled)
 import GHC.Types.Unique.FM
 import GHC.Iface.Load (KnownEntitySource(..), lookupKnownKeyName)
 import GHC.HsToCore.Types (DsGblEnv(..))
-import GHC.Types.Name.Env (emptyNameEnv)
 
 {-
 ************************************************************************

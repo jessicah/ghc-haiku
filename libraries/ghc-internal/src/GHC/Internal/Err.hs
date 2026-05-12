@@ -29,6 +29,7 @@ import GHC.Internal.Types
 import GHC.Internal.Stack.Types
 import GHC.Internal.Magic
 import GHC.Internal.Prim
+import GHC.Internal.Classes.IP as Rebindable
 
 import {-# SOURCE #-} GHC.Internal.Exception
   ( errorCallWithCallStackException
