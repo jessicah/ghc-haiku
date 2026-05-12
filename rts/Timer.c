@@ -33,15 +33,6 @@
 #define HAVE_PREEMPTION
 #endif
 
-// This global counter is used to allow multiple threads to stop the
-// timer temporarily with a stopTimer()/startTimer() pair.  If
-//      timer_enabled  == 0          timer is enabled
-//      timer_disabled == N, N > 0   timer is disabled by N threads
-// When timer_enabled makes a transition to 0, we enable the timer,
-// and when it makes a transition to non-0 we disable it.
-
-static StgWord timer_disabled;
-
 /* ticks left before next pre-emptive context switch */
 static int ticks_to_ctxt_switch = 0;
 
@@ -113,8 +104,7 @@ void
 handle_tick(int unused STG_UNUSED)
 {
   handleProfTick();
-  if (RtsFlags.ConcFlags.ctxtSwitchTicks > 0
-      && SEQ_CST_LOAD_ALWAYS(&timer_disabled) == 0)
+  if (RtsFlags.ConcFlags.ctxtSwitchTicks > 0)
   {
       ticks_to_ctxt_switch--;
       if (ticks_to_ctxt_switch <= 0) {
@@ -188,7 +178,6 @@ void initTimer(void)
     if (RtsFlags.MiscFlags.tickInterval != 0) {
         initTicker(RtsFlags.MiscFlags.tickInterval, handle_tick);
     }
-    SEQ_CST_STORE_ALWAYS(&timer_disabled, 1);
 #endif
 }
 
@@ -202,13 +191,15 @@ void initTimer(void)
 void stopTimer(void)  { /* no-op */ }
 void startTimer(void) { /* no-op */ }
 
+/* We allow multiple threads to block the timer temporarily with a
+ * blockTimer()/unblockTimer() pair. The counting for this is done by
+ * the ticker implementation when using blockTicker()/unblockTicker().
+ */
 void unblockTimer(void)
 {
 #if defined(HAVE_PREEMPTION)
     if (RtsFlags.MiscFlags.tickInterval != 0) {
-        if (SEQ_CST_SUB_ALWAYS(&timer_disabled, 1) == 0) {
-            unblockTicker();
-        }
+        unblockTicker();
     }
 #endif
 }
@@ -217,9 +208,7 @@ void blockTimer(void)
 {
 #if defined(HAVE_PREEMPTION)
     if (RtsFlags.MiscFlags.tickInterval != 0) {
-        if (SEQ_CST_ADD_ALWAYS(&timer_disabled, 1) == 1) {
-            blockTicker();
-        }
+        blockTicker();
     }
 #endif
 }
