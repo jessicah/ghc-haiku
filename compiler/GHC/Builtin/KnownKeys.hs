@@ -159,13 +159,23 @@ knownKeyTable
     , (mkVarOcc "toRational",       toRationalClassOpKey)
     , (mkVarOcc "realToFrac",       realToFracIdKey)
 
+    -- Int and Word
+    , (mkTcOcc "Int8",   int8TyConKey)
+    , (mkTcOcc "Int16",  int16TyConKey)
+    , (mkTcOcc "Int32",  int32TyConKey)
+    , (mkTcOcc "Int64",  int64TyConKey)
+    , (mkTcOcc "Word16", word16TyConKey)
+    , (mkTcOcc "Word32", word32TyConKey)
+    , (mkTcOcc "Word64", word64TyConKey)
+
     -- FFI things
     , (mkTcOcc "ConstPtr", constPtrTyConKey)
+    , (mkTcOcc "Ptr", ptrTyConKey)
+    , (mkTcOcc "FunPtr", funPtrTyConKey)
 
     -- Class Monad, MonadFix, MonadZip
     , (mkTcOcc "Monad",        monadClassKey)
     , (thenMClassOpOcc,        thenMClassOpKey)
-    , (bindMClassOpOcc,        bindMClassOpKey)
     , (returnMClassOpOcc,      returnMClassOpKey)
 
     -- Class Applicative
@@ -200,7 +210,9 @@ knownKeyTable
     , (mkTcOcc "Generic1",  gen1ClassKey)
 
     -- Static pointers
-    , (mkVarOcc "makeStatic",    makeStaticKey)
+    , (mkVarOcc "makeStatic",     makeStaticKey)
+    , (mkDataOcc "StaticPtr",     staticPtrDataConKey)
+    , (mkDataOcc "StaticPtrInfo", staticPtrDataConKey)
 
     -- Stable pointers
     , (mkTcOcc "StablePtr", stablePtrTyConKey)
@@ -228,6 +240,11 @@ knownKeyTable
     , (mkDataOcc ":$$:",      typeErrorVAppendDataConKey)
     , (mkDataOcc "ShowType",  typeErrorShowTypeDataConKey)
 
+    -- Known lits
+    , (mkTcOcc "KnownNat", knownNatClassKey)
+    , (mkTcOcc "KnownSymbol", knownSymbolClassKey)
+    , (mkTcOcc "KnownChar", knownCharClassKey)
+
     -- Unsafe coercion proofs
     , (mkVarOcc "unsafeCoerce#", unsafeCoercePrimIdKey)
 
@@ -241,6 +258,10 @@ knownKeyTable
 
     -- JS primitives
     , (mkVarOcc "unsafeUnpackJSStringUtf8##", unsafeUnpackJSStringUtf8ShShKey)
+    , (mkTcOcc "JSVal",                       jsvalTyConKey)
+
+    -- Type rep
+    , (mkTcOcc "TyCon", trTyConTyConKey)
 
     -- Known-key names that have BuiltinRules in ConstantFold
     , (mkVarOcc "unpackFoldrCString#",      unpackCStringFoldrIdKey)
@@ -790,9 +811,6 @@ vecCountDataConKeys = map mkPreludeDataConUnique [90..95]
 vecElemDataConKeys :: [KnownKey]
 vecElemDataConKeys = map mkPreludeDataConUnique [96..105]
 
--- Typeable things
-
-
 -- Unsafe equality
 unsafeReflDataConKey :: KnownKey
 unsafeReflDataConKey      = mkPreludeDataConUnique 116
@@ -887,7 +905,6 @@ lazyIdKey                     = mkPreludeMiscIdUnique 104
 oneShotKey                    = mkPreludeMiscIdUnique 106
 runRWKey                      = mkPreludeMiscIdUnique 107
 
-
 nospecIdKey :: KnownKey
 nospecIdKey                   = mkPreludeMiscIdUnique 109
 
@@ -916,18 +933,11 @@ coerceKey              = mkPreludeMiscIdUnique 135
 
 -- Just a placeholder for unbound variables produced by the renamer:
 unboundKey :: KnownKey
-unboundKey             = mkPreludeMiscIdUnique 136
+unboundKey = mkPreludeMiscIdUnique 136
 
-
-
-bindMClassOpKey, thenMClassOpKey, returnMClassOpKey :: KnownKey
-bindMClassOpKey               = mkPreludeMiscIdUnique 154
+thenMClassOpKey, returnMClassOpKey :: KnownKey
 thenMClassOpKey               = mkPreludeMiscIdUnique 155 -- (>>)
 returnMClassOpKey             = mkPreludeMiscIdUnique 157
-
--- MonadFail operations
-failMClassOpKey :: KnownKey
-failMClassOpKey = mkPreludeMiscIdUnique 159
 
 -- Conversion functions
 fromIntegralIdKey, realToFracIdKey, toIntegerClassOpKey, toRationalClassOpKey :: KnownKey
@@ -958,7 +968,6 @@ sappendClassOpKey = mkPreludeMiscIdUnique 554
 mappendClassOpKey :: KnownKey
 mappendClassOpKey = mkPreludeMiscIdUnique 556
 
-
 makeStaticKey :: KnownKey
 makeStaticKey = mkPreludeMiscIdUnique 561
 
@@ -968,9 +977,8 @@ unsafeEqualityProofIdKey = mkPreludeMiscIdUnique 570
 unsafeCoercePrimIdKey    = mkPreludeMiscIdUnique 571
 
 -- HasField class ops
-getFieldClassOpKey, setFieldClassOpKey :: KnownKey
+getFieldClassOpKey :: KnownKey
 getFieldClassOpKey = mkPreludeMiscIdUnique 572
-setFieldClassOpKey = mkPreludeMiscIdUnique 573
 
 -- "Unsatisfiable" constraints
 unsatisfiableIdKey :: KnownKey
