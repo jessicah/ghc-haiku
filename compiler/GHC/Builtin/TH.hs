@@ -575,17 +575,15 @@ dataNamespaceSpecifierDataConKey = mkPreludeDataConUnique 215
 -- IdUniques available: 200-499
 -- If you want to change this, make sure you check in GHC.Builtin.KnownKeys
 
-newNameIdKey, mkNameIdKey, mkNameG_vIdKey, mkNameG_fldIdKey, mkNameG_dIdKey,
-  mkNameG_tcIdKey, mkNameLIdKey, mkNameSIdKey, unTypeIdKey, unTypeCodeIdKey,
+newNameIdKey, mkNameG_vIdKey, mkNameG_fldIdKey, mkNameG_dIdKey,
+  mkNameG_tcIdKey, mkNameLIdKey, mkNameSIdKey, unTypeCodeIdKey,
   mkModNameIdKey, mkNameQIdKey :: Unique
 newNameIdKey         = mkPreludeMiscIdUnique 204
-mkNameIdKey          = mkPreludeMiscIdUnique 205
 mkNameG_vIdKey       = mkPreludeMiscIdUnique 206
 mkNameG_dIdKey       = mkPreludeMiscIdUnique 207
 mkNameG_tcIdKey      = mkPreludeMiscIdUnique 208
 mkNameLIdKey         = mkPreludeMiscIdUnique 209
 mkNameSIdKey         = mkPreludeMiscIdUnique 210
-unTypeIdKey          = mkPreludeMiscIdUnique 211
 unTypeCodeIdKey      = mkPreludeMiscIdUnique 212
 mkModNameIdKey       = mkPreludeMiscIdUnique 215
 mkNameQIdKey         = mkPreludeMiscIdUnique 217

@@ -122,6 +122,11 @@ See Note [Overview of known entities] in GHC.Builtin
 knownKeyTable :: [(OccName, KnownKey)]
 knownKeyTable
   = [ (mkTcOcc "IO", ioTyConKey)
+    , (mkVarOcc "$",                  dollarIdKey)
+    , (mkVarOcc "assert",             assertIdKey)
+    , (mkVarOcc "considerAccessible", considerAccessibleIdKey)
+    , (mkVarOcc "augment",            augmentIdKey)
+    , (mkVarOcc "otherwise",          otherwiseIdKey)
 
      -- Classes
     , (mkTcOcc "Eq",           eqClassKey)
@@ -888,7 +893,6 @@ nospecIdKey                   = mkPreludeMiscIdUnique 109
 
 inlineIdKey, noinlineIdKey, noinlineConstraintIdKey :: KnownKey
 inlineIdKey                   = mkPreludeMiscIdUnique 120
--- see below
 
 dollarIdKey, coercionTokenIdKey, considerAccessibleIdKey :: KnownKey
 dollarIdKey             = mkPreludeMiscIdUnique 123

@@ -90,9 +90,6 @@ Other Prelude modules are much easier with fewer complex dependencies.
 {-# OPTIONS_GHC -Wno-orphans #-}
 {-# OPTIONS_HADDOCK not-home #-}
 
-{-# OPTIONS_GHC -Wno-error=incomplete-patterns #-}
--- TODO: ABSOLUTELY NOT! PMC is broken
-
 -----------------------------------------------------------------------------
 -- |
 -- Module      :  GHC.Internal.Base
