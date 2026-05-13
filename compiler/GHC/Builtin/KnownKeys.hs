@@ -216,10 +216,10 @@ knownKeyTable
     , (mkTcOcc "IP", ipClassKey)
 
     -- Callstacks
-    , (mkVarOcc "CallStack", callStackTyConKey)
+    , (mkTcOcc "CallStack", callStackTyConKey)
 
     -- Exception context
-    , (mkVarOcc "ExceptionContext", exceptionContextTyConKey)
+    , (mkTcOcc "ExceptionContext", exceptionContextTyConKey)
 
     -- Custom type errors
     , (mkTcOcc   "TypeError", errorMessageTypeErrorFamKey)
