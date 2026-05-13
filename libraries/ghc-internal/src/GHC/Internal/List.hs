@@ -49,7 +49,7 @@ import GHC.Internal.Err (error)
 import GHC.Internal.Num (Num(..))
 import GHC.Internal.Bignum.Integer (Integer)
 import GHC.Internal.Prim (seq)
-import GHC.Internal.Stack.Types (HasCallStack)
+import GHC.Internal.Stack.Types
 
 infixl 9  !?, !!
 infix  4 `elem`, `notElem`

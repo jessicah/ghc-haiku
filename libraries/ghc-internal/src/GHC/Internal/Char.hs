@@ -11,6 +11,7 @@ module GHC.Internal.Char
     ) where
 
 import GHC.Internal.Base
+import GHC.Internal.Stack.Types
 import GHC.Internal.Err (error)
 import GHC.Internal.Show
 import GHC.Internal.Prim (chr#, int2Word#, leWord#, Int#, Char#)

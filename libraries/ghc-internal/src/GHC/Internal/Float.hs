@@ -203,6 +203,7 @@ import GHC.Internal.Arr
 import GHC.Internal.Float.RealFracMethods
 import GHC.Internal.Float.ConversionUtils
 import GHC.Internal.Bignum.BigNat
+import GHC.Internal.Stack.Types as Rebindable
 
 #if WORD_SIZE_IN_BITS == 64
 import GHC.Internal.Prim (

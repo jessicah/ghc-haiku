@@ -34,7 +34,7 @@ module GHC.Internal.Data.Maybe
 import GHC.Internal.Base
 import GHC.Internal.Err (error)
 import GHC.Internal.Maybe (Maybe(..))
-import GHC.Internal.Stack.Types (HasCallStack)
+import GHC.Internal.Stack.Types
 
 -- $setup
 -- Allow the use of some Prelude functions in doctests.

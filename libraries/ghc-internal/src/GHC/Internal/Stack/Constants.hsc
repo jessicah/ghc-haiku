@@ -9,6 +9,7 @@ import GHC.Internal.Err (error)
 import GHC.Internal.Num
 import GHC.Internal.Show
 import GHC.Internal.Real
+import GHC.Internal.Stack.Types
 
 #include "Rts.h"
 #undef BLOCK_SIZE

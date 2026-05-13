@@ -25,6 +25,7 @@ module GHC.Internal.Unsafe.Coerce
 import GHC.Internal.Base
 import GHC.Internal.Arr (amap) -- For amap/unsafeCoerce rule
 import GHC.Internal.Err (error)
+import GHC.Internal.Stack.Types as Rebindable
 
 {- Note [Implementing unsafeCoerce]
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -73,6 +73,7 @@ import GHC.Internal.Prim (
     (-#), (==#), (>=#)
   )
 import GHC.Internal.Real
+import GHC.Internal.Stack.Types
 
 infixl 8 `shift`, `rotate`, `shiftL`, `shiftR`, `rotateL`, `rotateR`
 infixl 7 .&.
