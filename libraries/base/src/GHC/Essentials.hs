@@ -24,7 +24,8 @@ module GHC.Essentials
 
     -- Misc
     , (.), (&&), not, foldrList, build, map
-    , seq#
+    , seq#, ($), assert, considerAccessible
+    , augment, otherwise,
 
     -- Applicative
     , Applicative, pure, mzip, (<*>), (*>), liftA2
