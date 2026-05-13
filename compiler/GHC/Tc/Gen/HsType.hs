@@ -105,7 +105,7 @@ import GHC.Core.TyCo.Rep
 import GHC.Core.TyCo.Ppr
 
 import GHC.Builtin( allNameStrings )
-import GHC.Builtin.KnownKeys hiding ( wildCardName )
+import GHC.Builtin.KnownKeys
 import GHC.Builtin.WiredIn.Types
 import GHC.Builtin.WiredIn.Prim
 

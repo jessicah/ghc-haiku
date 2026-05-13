@@ -63,8 +63,6 @@ import GHC.Prelude
 
 import GHC.Builtin.Uniques
 
-import GHC.Unit.Types
-
 import GHC.Types.Name.Occurrence
 import GHC.Types.Name.Reader
 import GHC.Types.Unique
@@ -73,8 +71,6 @@ import GHC.Types.Name
 
 import GHC.Utils.Misc( HasDebugCallStack )
 import GHC.Utils.Panic
-
-import GHC.Data.FastString
 import GHC.Data.Maybe
 
 
@@ -150,6 +146,7 @@ knownKeyTable
     , (mkTcOcc "Num",               numClassKey)
     , (mkTcOcc "Integral",          integralClassKey)
     , (mkTcOcc "Real",              realClassKey)
+    , (mkTcOcc "Floating",          floatingClassKey)
     , (mkTcOcc "Fractional",        fractionalClassKey)
     , (mkTcOcc "RealFloat",         realFloatClassKey)
     , (mkTcOcc "RealFrac",          realFracClassKey)
@@ -356,13 +353,8 @@ knownKeyTable
 *                                                                      *
 ************************************************************************
 
-Many of these Names are not really "built in", but some parts of the
-compiler (notably the deriving mechanism) need to mention their names,
-and it's convenient to write them all down in one place.
+See Note [Overview of known entities]
 -}
-
-wildCardName :: Name
-wildCardName = mkSystemVarName wildCardKey (fsLit "wild")
 
 -- AMP additions
 pureAClassOpKey, thenAClassOpKey, alternativeClassKey :: KnownKey
@@ -370,35 +362,8 @@ pureAClassOpKey     = mkPreludeMiscIdUnique 752
 thenAClassOpKey     = mkPreludeMiscIdUnique 753
 alternativeClassKey = mkPreludeMiscIdUnique 754
 
----------------------------------
--- End of ghc-bignum
----------------------------------
-
--- WithDict
-
 genericClassKeys :: [KnownKey]
 genericClassKeys = [genClassKey, gen1ClassKey]
-
-{-
-************************************************************************
-*                                                                      *
-\subsection{Local helpers}
-*                                                                      *
-************************************************************************
-
-All these are original names; hence mkOrig
--}
-
-{-# INLINE varQual #-}
-{-# INLINE tcQual #-}
-{-# INLINE clsQual #-}
-{-# INLINE dcQual #-}
-varQual, tcQual, clsQual, dcQual :: Module -> FastString -> Unique -> Name
-varQual  modu str unique = mk_known_key_name varName modu str unique
-tcQual   modu str unique = mk_known_key_name tcName modu str unique
-clsQual  modu str unique = mk_known_key_name clsName modu str unique
-dcQual   modu str unique = mk_known_key_name dataName modu str unique
-
 
 {- *********************************************************************
 *                                                                      *
@@ -413,6 +378,8 @@ pureAClassOpOcc    = mkVarOcc "pure"
 returnMClassOpOcc  = mkVarOcc "return"
 thenMClassOpOcc    = mkVarOcc ">>"
 bindMClassOpOcc    = mkVarOcc ">>="
+  -- ROMES:TODO: bindMClassOpOcc does not have a Known Names Table Entry. What
+  -- happens to all these occs needed for Quote? Should we make them just KnownOcc?
 thenAClassOpOcc    = mkVarOcc "*>"
 mappendClassOpOcc  = mkVarOcc "mappend"
 getFieldClassOpOcc = mkVarOcc "getField"
