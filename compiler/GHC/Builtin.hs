@@ -453,8 +453,7 @@ standardClassKeys
   = derivableClassKeys
     ++ numericClassKeys
     ++ checkKnownKeys
-          [ randomClassKey, randomGenClassKey
-          , functorClassKey
+          [ functorClassKey
           , monadClassKey, monadPlusClassKey, monadFailClassKey
           , semigroupClassKey, monoidClassKey
           , isStringClassKey

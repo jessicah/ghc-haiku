@@ -143,6 +143,8 @@ knownKeyTable
     , (mkTcOcc "Typeable",     typeableClassKey)
     , (mkTcOcc "Functor",      functorClassKey)
     , (mkTcOcc "Lift",         liftClassKey)
+    , (mkTcOcc "MonadPlus",    monadPlusClassKey)
+    , (mkTcOcc "MonadFail",    monadPlusClassKey)
 
     -- Numeric classes
     , (mkTcOcc "Num",               numClassKey)
@@ -453,14 +455,11 @@ withDictClassKey        = mkPreludeClassUnique 21
 dataToTagClassKey :: KnownKey
 dataToTagClassKey       = mkPreludeClassUnique 23
 
-
 monadFailClassKey :: KnownKey
 monadFailClassKey       = mkPreludeClassUnique 29
 
-monadPlusClassKey, randomClassKey, randomGenClassKey :: KnownKey
-monadPlusClassKey       = mkPreludeClassUnique 30
-randomClassKey          = mkPreludeClassUnique 31
-randomGenClassKey       = mkPreludeClassUnique 32
+monadPlusClassKey :: KnownKey
+monadPlusClassKey = mkPreludeClassUnique 30
 
 isStringClassKey :: KnownKey
 isStringClassKey        = mkPreludeClassUnique 33
