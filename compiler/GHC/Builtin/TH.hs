@@ -28,15 +28,10 @@ liftLib = mkTHModule (fsLit "GHC.Internal.TH.Lift")
 mkTHModule :: FastString -> Module
 mkTHModule m = mkModule ghcInternalUnit (mkModuleNameFS m)
 
-libFun, libTc, thFun, thTc, thCon, liftFun, thMonadTc, thMonadCls, thMonadFun :: FastString -> Unique -> Name
+libFun, thFun, thCon, thMonadFun :: FastString -> Unique -> Name
 libFun = mk_known_key_name varName  thLib
-libTc  = mk_known_key_name tcName   thLib
 thFun  = mk_known_key_name varName  thSyn
-thTc   = mk_known_key_name tcName   thSyn
 thCon  = mk_known_key_name dataName thSyn
-liftFun = mk_known_key_name varName liftLib
-thMonadTc  = mk_known_key_name tcName thMonad
-thMonadCls = mk_known_key_name clsName thMonad
 thMonadFun = mk_known_key_name varName thMonad
 
 thMonadFld :: FastString -> FastString -> Unique -> Name
@@ -49,11 +44,10 @@ qqFld = mk_known_key_name (fieldName (fsLit "QuasiQuoter")) qqLib
 quoteClassOcc :: KnownOcc
 quoteClassOcc = mkTcOcc "Quote"
 
-qTyConOcc, nameTyConOcc, fieldExpTyConOcc, patTyConOcc,
-    fieldPatTyConOcc, expTyConOcc, decTyConOcc, typeTyConOcc,
-    matchTyConOcc, clauseTyConOcc, funDepTyConOcc, predTyConOcc,
-    codeTyConOcc, injAnnTyConOcc, overlapTyConOcc, decsTyConOcc,
-    modNameTyConOcc, quasiQuoterTyConOcc :: KnownOcc
+qTyConOcc, nameTyConOcc, fieldExpTyConOcc, patTyConOcc, fieldPatTyConOcc,
+  expTyConOcc, decTyConOcc, typeTyConOcc, matchTyConOcc, funDepTyConOcc,
+  codeTyConOcc, injAnnTyConOcc, overlapTyConOcc, decsTyConOcc, modNameTyConOcc,
+  quasiQuoterTyConOcc :: KnownOcc
 qTyConOcc             = mkTcOcc "Q"
 nameTyConOcc          = mkTcOcc "Name"
 fieldExpTyConOcc      = mkTcOcc "FieldExp"
@@ -64,9 +58,7 @@ decTyConOcc           = mkTcOcc "Dec"
 decsTyConOcc          = mkTcOcc "Decs"
 typeTyConOcc          = mkTcOcc "Type"
 matchTyConOcc         = mkTcOcc "Match"
-clauseTyConOcc        = mkTcOcc "Clause"
 funDepTyConOcc        = mkTcOcc "FunDep"
-predTyConOcc          = mkTcOcc "Pred"
 codeTyConOcc          = mkTcOcc "Code"
 injAnnTyConOcc        = mkTcOcc "InjectivityAnn"
 overlapTyConOcc       = mkTcOcc "Overlap"
@@ -76,12 +68,9 @@ quasiQuoterTyConOcc   = mkTcOcc "QuasiQuoter"
 sequenceQOcc :: KnownOcc
 sequenceQOcc = mkVarOcc "sequenceQ"
 
-newNameName,
-    mkNameName, mkNameG_vName, mkNameG_fldName, mkNameG_dName, mkNameG_tcName,
-    mkNameLName, mkNameSName, unTypeName, unTypeCodeName,
-    mkModNameName, mkNameQName :: Name
+newNameName, mkNameG_vName, mkNameG_fldName, mkNameG_dName, mkNameG_tcName,
+  mkNameLName, mkNameSName, unTypeCodeName, mkModNameName, mkNameQName :: Name
 newNameName    = thMonadFun (fsLit "newName")   newNameIdKey
-mkNameName     = thFun (fsLit "mkName")     mkNameIdKey
 mkNameG_vName  = thFun (fsLit "mkNameG_v")  mkNameG_vIdKey
 mkNameG_dName  = thFun (fsLit "mkNameG_d")  mkNameG_dIdKey
 mkNameG_tcName = thFun (fsLit "mkNameG_tc") mkNameG_tcIdKey
@@ -90,7 +79,6 @@ mkNameLName    = thFun (fsLit "mkNameL")    mkNameLIdKey
 mkNameQName    = thFun (fsLit "mkNameQ")    mkNameQIdKey
 mkNameSName    = thFun (fsLit "mkNameS")    mkNameSIdKey
 mkModNameName  = thFun (fsLit "mkModName")  mkModNameIdKey
-unTypeName     = thMonadFld (fsLit "TExp") (fsLit "unType") unTypeIdKey
 unTypeCodeName = thMonadFun (fsLit "unTypeCode") unTypeCodeIdKey
 
 liftIdOcc, unsafeCodeCoerceOcc :: KnownOcc
@@ -143,18 +131,17 @@ matchOcc    = mkVarOcc "match"
 clauseOcc   = mkVarOcc "clause"
 
 -- data Exp = ...
-varEOcc, conEOcc, litEOcc, appEOcc, appTypeEOcc, infixEOcc, infixAppOcc,
-    sectionLOcc, sectionROcc, lamEOcc, lamCaseEOcc, lamCasesEOcc, tupEOcc,
-    unboxedTupEOcc, unboxedSumEOcc, condEOcc, multiIfEOcc, letEOcc,
-    caseEOcc, doEOcc, mdoEOcc, compEOcc, staticEOcc, unboundVarEOcc,
-    labelEOcc, implicitParamVarEOcc, getFieldEOcc, projectionEOcc, typeEOcc,
-    forallEOcc, forallVisEOcc, constrainedEOcc :: KnownOcc
+varEOcc, conEOcc, litEOcc, appEOcc, appTypeEOcc, infixAppOcc, sectionLOcc,
+  sectionROcc, lamEOcc, lamCaseEOcc, lamCasesEOcc, tupEOcc, unboxedTupEOcc,
+  unboxedSumEOcc, condEOcc, multiIfEOcc, letEOcc, caseEOcc, doEOcc, mdoEOcc,
+  compEOcc, staticEOcc, unboundVarEOcc, labelEOcc, implicitParamVarEOcc,
+  getFieldEOcc, projectionEOcc, typeEOcc, forallEOcc, forallVisEOcc,
+  constrainedEOcc :: KnownOcc
 varEOcc              = mkVarOcc "varE"
 conEOcc              = mkVarOcc "conE"
 litEOcc              = mkVarOcc "litE"
 appEOcc              = mkVarOcc "appE"
 appTypeEOcc          = mkVarOcc "appTypeE"
-infixEOcc            = mkVarOcc "infixE"
 infixAppOcc          = mkVarOcc "infixApp"
 sectionLOcc          = mkVarOcc "sectionL"
 sectionROcc          = mkVarOcc "sectionR"
@@ -535,53 +522,6 @@ liftClassKey = mkPreludeClassUnique 200
 -- TyConUniques available: 200-299
 -- Check in GHC.Builtin.KnownKeys if you want to change this
 
-expTyConKey, matchTyConKey, clauseTyConKey, qTyConKey, expQTyConKey,
-    patTyConKey,
-    stmtTyConKey, conTyConKey, typeQTyConKey, typeTyConKey,
-    tyVarBndrUnitTyConKey, tyVarBndrSpecTyConKey, tyVarBndrVisTyConKey,
-    decTyConKey, bangTypeTyConKey, varBangTypeTyConKey,
-    fieldExpTyConKey, fieldPatTyConKey, nameTyConKey, patQTyConKey,
-    funDepTyConKey, predTyConKey,
-    predQTyConKey, decsQTyConKey, ruleBndrTyConKey, tySynEqnTyConKey,
-    roleTyConKey, codeTyConKey, injAnnTyConKey, kindTyConKey,
-    overlapTyConKey, derivClauseTyConKey, derivStrategyTyConKey, decsTyConKey,
-    modNameTyConKey, quasiQuoterTyConKey :: Unique
-expTyConKey             = mkPreludeTyConUnique 200
-matchTyConKey           = mkPreludeTyConUnique 201
-clauseTyConKey          = mkPreludeTyConUnique 202
-qTyConKey               = mkPreludeTyConUnique 203
-expQTyConKey            = mkPreludeTyConUnique 204
-patTyConKey             = mkPreludeTyConUnique 206
-stmtTyConKey            = mkPreludeTyConUnique 209
-conTyConKey             = mkPreludeTyConUnique 210
-typeQTyConKey           = mkPreludeTyConUnique 211
-typeTyConKey            = mkPreludeTyConUnique 212
-decTyConKey             = mkPreludeTyConUnique 213
-bangTypeTyConKey        = mkPreludeTyConUnique 214
-varBangTypeTyConKey     = mkPreludeTyConUnique 215
-fieldExpTyConKey        = mkPreludeTyConUnique 216
-fieldPatTyConKey        = mkPreludeTyConUnique 217
-nameTyConKey            = mkPreludeTyConUnique 218
-patQTyConKey            = mkPreludeTyConUnique 219
-funDepTyConKey          = mkPreludeTyConUnique 222
-predTyConKey            = mkPreludeTyConUnique 223
-predQTyConKey           = mkPreludeTyConUnique 224
-tyVarBndrUnitTyConKey   = mkPreludeTyConUnique 225
-decsQTyConKey           = mkPreludeTyConUnique 226
-ruleBndrTyConKey        = mkPreludeTyConUnique 227
-tySynEqnTyConKey        = mkPreludeTyConUnique 228
-roleTyConKey            = mkPreludeTyConUnique 229
-injAnnTyConKey          = mkPreludeTyConUnique 231
-kindTyConKey            = mkPreludeTyConUnique 232
-overlapTyConKey         = mkPreludeTyConUnique 233
-derivClauseTyConKey     = mkPreludeTyConUnique 234
-derivStrategyTyConKey   = mkPreludeTyConUnique 235
-decsTyConKey            = mkPreludeTyConUnique 236
-tyVarBndrSpecTyConKey   = mkPreludeTyConUnique 237
-codeTyConKey            = mkPreludeTyConUnique 238
-modNameTyConKey         = mkPreludeTyConUnique 239
-tyVarBndrVisTyConKey    = mkPreludeTyConUnique 240
-quasiQuoterTyConKey     = mkPreludeTyConUnique 241
 
 {- *********************************************************************
 *                                                                      *
@@ -635,12 +575,9 @@ dataNamespaceSpecifierDataConKey = mkPreludeDataConUnique 215
 -- IdUniques available: 200-499
 -- If you want to change this, make sure you check in GHC.Builtin.KnownKeys
 
-sequenceQIdKey, liftIdKey, newNameIdKey,
-    mkNameIdKey, mkNameG_vIdKey, mkNameG_fldIdKey, mkNameG_dIdKey, mkNameG_tcIdKey,
-    mkNameLIdKey, mkNameSIdKey, unTypeIdKey, unTypeCodeIdKey,
-    unsafeCodeCoerceIdKey, liftTypedIdKey, mkModNameIdKey, mkNameQIdKey :: Unique
-sequenceQIdKey      = mkPreludeMiscIdUnique 202
-liftIdKey           = mkPreludeMiscIdUnique 203
+newNameIdKey, mkNameIdKey, mkNameG_vIdKey, mkNameG_fldIdKey, mkNameG_dIdKey,
+  mkNameG_tcIdKey, mkNameLIdKey, mkNameSIdKey, unTypeIdKey, unTypeCodeIdKey,
+  mkModNameIdKey, mkNameQIdKey :: Unique
 newNameIdKey         = mkPreludeMiscIdUnique 204
 mkNameIdKey          = mkPreludeMiscIdUnique 205
 mkNameG_vIdKey       = mkPreludeMiscIdUnique 206
@@ -650,174 +587,13 @@ mkNameLIdKey         = mkPreludeMiscIdUnique 209
 mkNameSIdKey         = mkPreludeMiscIdUnique 210
 unTypeIdKey          = mkPreludeMiscIdUnique 211
 unTypeCodeIdKey      = mkPreludeMiscIdUnique 212
-liftTypedIdKey        = mkPreludeMiscIdUnique 214
-mkModNameIdKey        = mkPreludeMiscIdUnique 215
-unsafeCodeCoerceIdKey = mkPreludeMiscIdUnique 216
+mkModNameIdKey       = mkPreludeMiscIdUnique 215
 mkNameQIdKey         = mkPreludeMiscIdUnique 217
 mkNameG_fldIdKey     = mkPreludeMiscIdUnique 218
 
-
--- data Lit = ...
-charLIdKey, stringLIdKey, integerLIdKey, intPrimLIdKey, wordPrimLIdKey,
-    floatPrimLIdKey, doublePrimLIdKey, rationalLIdKey, stringPrimLIdKey,
-    charPrimLIdKey:: Unique
-charLIdKey        = mkPreludeMiscIdUnique 220
-stringLIdKey      = mkPreludeMiscIdUnique 221
-integerLIdKey     = mkPreludeMiscIdUnique 222
-intPrimLIdKey     = mkPreludeMiscIdUnique 223
-wordPrimLIdKey    = mkPreludeMiscIdUnique 224
-floatPrimLIdKey   = mkPreludeMiscIdUnique 225
-doublePrimLIdKey  = mkPreludeMiscIdUnique 226
-rationalLIdKey    = mkPreludeMiscIdUnique 227
-stringPrimLIdKey  = mkPreludeMiscIdUnique 228
-charPrimLIdKey    = mkPreludeMiscIdUnique 229
-
-liftStringIdKey :: Unique
-liftStringIdKey     = mkPreludeMiscIdUnique 230
-
--- data Pat = ...
-litPIdKey, varPIdKey, tupPIdKey, unboxedTupPIdKey, unboxedSumPIdKey, conPIdKey,
-  infixPIdKey, tildePIdKey, bangPIdKey, asPIdKey, wildPIdKey, recPIdKey,
-  listPIdKey, sigPIdKey, viewPIdKey, typePIdKey, invisPIdKey, orPIdKey :: Unique
-litPIdKey         = mkPreludeMiscIdUnique 240
-varPIdKey         = mkPreludeMiscIdUnique 241
-tupPIdKey         = mkPreludeMiscIdUnique 242
-unboxedTupPIdKey  = mkPreludeMiscIdUnique 243
-unboxedSumPIdKey  = mkPreludeMiscIdUnique 244
-conPIdKey         = mkPreludeMiscIdUnique 245
-infixPIdKey       = mkPreludeMiscIdUnique 246
-tildePIdKey       = mkPreludeMiscIdUnique 247
-bangPIdKey        = mkPreludeMiscIdUnique 248
-asPIdKey          = mkPreludeMiscIdUnique 249
-wildPIdKey        = mkPreludeMiscIdUnique 250
-recPIdKey         = mkPreludeMiscIdUnique 251
-listPIdKey        = mkPreludeMiscIdUnique 252
-sigPIdKey         = mkPreludeMiscIdUnique 253
-viewPIdKey        = mkPreludeMiscIdUnique 254
-typePIdKey        = mkPreludeMiscIdUnique 255
-invisPIdKey       = mkPreludeMiscIdUnique 256
-orPIdKey          = mkPreludeMiscIdUnique 257
-
--- type FieldPat = ...
-fieldPatIdKey :: Unique
-fieldPatIdKey       = mkPreludeMiscIdUnique 260
-
--- data Match = ...
-matchIdKey :: Unique
-matchIdKey          = mkPreludeMiscIdUnique 261
-
--- data Clause = ...
-clauseIdKey :: Unique
-clauseIdKey         = mkPreludeMiscIdUnique 262
-
-
--- data Exp = ...
-varEIdKey, conEIdKey, litEIdKey, appEIdKey, appTypeEIdKey, infixEIdKey,
-    infixAppIdKey, sectionLIdKey, sectionRIdKey, lamEIdKey, lamCaseEIdKey,
-    lamCasesEIdKey, tupEIdKey, unboxedTupEIdKey, unboxedSumEIdKey, condEIdKey,
-    multiIfEIdKey, letEIdKey, caseEIdKey, doEIdKey, compEIdKey,
-    fromEIdKey, fromThenEIdKey, fromToEIdKey, fromThenToEIdKey,
-    listEIdKey, sigEIdKey, recConEIdKey, recUpdEIdKey, staticEIdKey,
-    unboundVarEIdKey, labelEIdKey, implicitParamVarEIdKey, mdoEIdKey,
-    getFieldEIdKey, projectionEIdKey, typeEIdKey, forallEIdKey,
-    forallVisEIdKey, constrainedEIdKey :: Unique
-varEIdKey              = mkPreludeMiscIdUnique 270
-conEIdKey              = mkPreludeMiscIdUnique 271
-litEIdKey              = mkPreludeMiscIdUnique 272
-appEIdKey              = mkPreludeMiscIdUnique 273
-appTypeEIdKey          = mkPreludeMiscIdUnique 274
-infixEIdKey            = mkPreludeMiscIdUnique 275
-infixAppIdKey          = mkPreludeMiscIdUnique 276
-sectionLIdKey          = mkPreludeMiscIdUnique 277
-sectionRIdKey          = mkPreludeMiscIdUnique 278
-lamEIdKey              = mkPreludeMiscIdUnique 279
-lamCaseEIdKey          = mkPreludeMiscIdUnique 280
-lamCasesEIdKey         = mkPreludeMiscIdUnique 281
-tupEIdKey              = mkPreludeMiscIdUnique 282
-unboxedTupEIdKey       = mkPreludeMiscIdUnique 283
-unboxedSumEIdKey       = mkPreludeMiscIdUnique 284
-condEIdKey             = mkPreludeMiscIdUnique 285
-multiIfEIdKey          = mkPreludeMiscIdUnique 286
-letEIdKey              = mkPreludeMiscIdUnique 287
-caseEIdKey             = mkPreludeMiscIdUnique 288
-doEIdKey               = mkPreludeMiscIdUnique 289
-compEIdKey             = mkPreludeMiscIdUnique 290
-fromEIdKey             = mkPreludeMiscIdUnique 291
-fromThenEIdKey         = mkPreludeMiscIdUnique 292
-fromToEIdKey           = mkPreludeMiscIdUnique 293
-fromThenToEIdKey       = mkPreludeMiscIdUnique 294
-listEIdKey             = mkPreludeMiscIdUnique 295
-sigEIdKey              = mkPreludeMiscIdUnique 296
-recConEIdKey           = mkPreludeMiscIdUnique 297
-recUpdEIdKey           = mkPreludeMiscIdUnique 298
-staticEIdKey           = mkPreludeMiscIdUnique 299
-unboundVarEIdKey       = mkPreludeMiscIdUnique 300
-labelEIdKey            = mkPreludeMiscIdUnique 301
-implicitParamVarEIdKey = mkPreludeMiscIdUnique 302
-mdoEIdKey              = mkPreludeMiscIdUnique 303
-getFieldEIdKey         = mkPreludeMiscIdUnique 304
-projectionEIdKey       = mkPreludeMiscIdUnique 305
-typeEIdKey             = mkPreludeMiscIdUnique 306
-forallEIdKey           = mkPreludeMiscIdUnique 802
-forallVisEIdKey        = mkPreludeMiscIdUnique 803
-constrainedEIdKey      = mkPreludeMiscIdUnique 804
-
--- data Dec = ...
-funDIdKey, valDIdKey, dataDIdKey, newtypeDIdKey, tySynDIdKey, classDIdKey,
-    instanceWithOverlapDIdKey, instanceDIdKey, sigDIdKey, forImpDIdKey,
-    pragInlDIdKey, pragSpecDIdKey, pragSpecInlDIdKey, pragSpecInstDIdKey,
-    pragRuleDIdKey, pragAnnDIdKey, defaultSigDIdKey, dataFamilyDIdKey,
-    openTypeFamilyDIdKey, closedTypeFamilyDIdKey, dataInstDIdKey,
-    newtypeInstDIdKey, tySynInstDIdKey, standaloneDerivWithStrategyDIdKey,
-    infixLWithSpecDIdKey, infixRWithSpecDIdKey, infixNWithSpecDIdKey,
-    roleAnnotDIdKey, patSynDIdKey, patSynSigDIdKey, pragCompleteDIdKey,
-    implicitParamBindDIdKey, kiSigDIdKey, defaultDIdKey, pragOpaqueDIdKey,
-    typeDataDIdKey, pragSCCFunDKey, pragSCCFunNamedDKey,
-    pragSpecEDIdKey, pragSpecInlEDIdKey :: Unique
-funDIdKey                         = mkPreludeMiscIdUnique 320
-valDIdKey                         = mkPreludeMiscIdUnique 321
-dataDIdKey                        = mkPreludeMiscIdUnique 322
-newtypeDIdKey                     = mkPreludeMiscIdUnique 323
-tySynDIdKey                       = mkPreludeMiscIdUnique 324
-classDIdKey                       = mkPreludeMiscIdUnique 325
-instanceWithOverlapDIdKey         = mkPreludeMiscIdUnique 326
-instanceDIdKey                    = mkPreludeMiscIdUnique 327
-sigDIdKey                         = mkPreludeMiscIdUnique 328
-forImpDIdKey                      = mkPreludeMiscIdUnique 329
-pragInlDIdKey                     = mkPreludeMiscIdUnique 330
-pragSpecDIdKey                    = mkPreludeMiscIdUnique 331
-pragSpecInlDIdKey                 = mkPreludeMiscIdUnique 332
-pragSpecInstDIdKey                = mkPreludeMiscIdUnique 333
-pragRuleDIdKey                    = mkPreludeMiscIdUnique 334
-pragAnnDIdKey                     = mkPreludeMiscIdUnique 335
-dataFamilyDIdKey                  = mkPreludeMiscIdUnique 336
-openTypeFamilyDIdKey              = mkPreludeMiscIdUnique 337
-dataInstDIdKey                    = mkPreludeMiscIdUnique 338
-newtypeInstDIdKey                 = mkPreludeMiscIdUnique 339
-tySynInstDIdKey                   = mkPreludeMiscIdUnique 340
-closedTypeFamilyDIdKey            = mkPreludeMiscIdUnique 341
-infixLWithSpecDIdKey              = mkPreludeMiscIdUnique 342
-infixRWithSpecDIdKey              = mkPreludeMiscIdUnique 343
-infixNWithSpecDIdKey              = mkPreludeMiscIdUnique 344
-roleAnnotDIdKey                   = mkPreludeMiscIdUnique 345
-standaloneDerivWithStrategyDIdKey = mkPreludeMiscIdUnique 346
-defaultSigDIdKey                  = mkPreludeMiscIdUnique 347
-patSynDIdKey                      = mkPreludeMiscIdUnique 348
-patSynSigDIdKey                   = mkPreludeMiscIdUnique 349
-pragCompleteDIdKey                = mkPreludeMiscIdUnique 350
-implicitParamBindDIdKey           = mkPreludeMiscIdUnique 351
-kiSigDIdKey                       = mkPreludeMiscIdUnique 352
-defaultDIdKey                     = mkPreludeMiscIdUnique 353
-pragOpaqueDIdKey                  = mkPreludeMiscIdUnique 354
-typeDataDIdKey                    = mkPreludeMiscIdUnique 355
-pragSCCFunDKey                    = mkPreludeMiscIdUnique 356
-pragSCCFunNamedDKey               = mkPreludeMiscIdUnique 357
-pragSpecEDIdKey                   = mkPreludeMiscIdUnique 358
-pragSpecInlEDIdKey                = mkPreludeMiscIdUnique 359
-
 -- type Cxt = ...
 cxtIdKey :: Unique
-cxtIdKey               = mkPreludeMiscIdUnique 361
+cxtIdKey = mkPreludeMiscIdUnique 361
 
 -- data SourceUnpackedness = ...
 noSourceUnpackednessKey, sourceNoUnpackKey, sourceUnpackKey :: Unique

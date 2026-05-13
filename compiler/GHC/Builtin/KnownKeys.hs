@@ -61,7 +61,6 @@ where
 
 import GHC.Prelude
 
-import GHC.Builtin.Modules
 import GHC.Builtin.Uniques
 
 import GHC.Unit.Types
@@ -337,37 +336,17 @@ and it's convenient to write them all down in one place.
 wildCardName :: Name
 wildCardName = mkSystemVarName wildCardKey (fsLit "wild")
 
--- Class MonadFail
-failMName :: Name
-failMName          = varQual gHC_INTERNAL_MONAD_FAIL (fsLit "fail")      failMClassOpKey
-
--- Classes (Foldable, Traversable)
-traversableClassName :: Name
-traversableClassName  = clsQual  gHC_INTERNAL_DATA_TRAVERSABLE    (fsLit "Traversable") traversableClassKey
-
 -- AMP additions
-joinMIdKey, apAClassOpKey, pureAClassOpKey, thenAClassOpKey,
-    alternativeClassKey :: KnownKey
-joinMIdKey          = mkPreludeMiscIdUnique 750
-apAClassOpKey       = mkPreludeMiscIdUnique 751 -- <*>
+pureAClassOpKey, thenAClassOpKey, alternativeClassKey :: KnownKey
 pureAClassOpKey     = mkPreludeMiscIdUnique 752
 thenAClassOpKey     = mkPreludeMiscIdUnique 753
 alternativeClassKey = mkPreludeMiscIdUnique 754
-
-bnbVarQual, bnnVarQual, bniVarQual :: String -> Unique -> Name
-bnbVarQual str key = varQual gHC_INTERNAL_NUM_BIGNAT  (fsLit str) key
-bnnVarQual str key = varQual gHC_INTERNAL_NUM_NATURAL (fsLit str) key
-bniVarQual str key = varQual gHC_INTERNAL_NUM_INTEGER (fsLit str) key
-
-
 
 ---------------------------------
 -- End of ghc-bignum
 ---------------------------------
 
 -- WithDict
-withDictClassName :: Name
-withDictClassName = clsQual gHC_MAGIC_DICT (fsLit "WithDict") withDictClassKey
 
 genericClassKeys :: [KnownKey]
 genericClassKeys = [genClassKey, gen1ClassKey]
@@ -448,8 +427,6 @@ withDictClassKey        = mkPreludeClassUnique 21
 dataToTagClassKey :: KnownKey
 dataToTagClassKey       = mkPreludeClassUnique 23
 
-monadFixClassKey :: KnownKey
-monadFixClassKey        = mkPreludeClassUnique 28
 
 monadFailClassKey :: KnownKey
 monadFailClassKey       = mkPreludeClassUnique 29
@@ -494,7 +471,6 @@ ipClassKey = mkPreludeClassUnique 49
 hasFieldClassKey :: KnownKey
 hasFieldClassKey = mkPreludeClassUnique 50
 
-
 ---------------- Template Haskell -------------------
 --      GHC.Builtin.TH: USES ClassUniques 200-299
 -----------------------------------------------------
@@ -507,21 +483,17 @@ hasFieldClassKey = mkPreludeClassUnique 50
 ************************************************************************
 -}
 
-addrPrimTyConKey, arrayPrimTyConKey, boolTyConKey,
-    byteArrayPrimTyConKey, charPrimTyConKey, charTyConKey, doublePrimTyConKey,
-    doubleTyConKey, floatPrimTyConKey, floatTyConKey, fUNTyConKey,
-    intPrimTyConKey, intTyConKey, int8TyConKey, int16TyConKey,
-    int8PrimTyConKey, int16PrimTyConKey, int32PrimTyConKey, int32TyConKey,
-    int64PrimTyConKey, int64TyConKey,
-    integerTyConKey, naturalTyConKey,
-    listTyConKey, foreignObjPrimTyConKey, maybeTyConKey,
-    weakPrimTyConKey, mutableArrayPrimTyConKey,
-    mutableByteArrayPrimTyConKey, orderingTyConKey, mVarPrimTyConKey,
-    ratioTyConKey, rationalTyConKey, realWorldTyConKey, stablePtrPrimTyConKey,
-    stablePtrTyConKey, eqTyConKey, heqTyConKey,
-    smallArrayPrimTyConKey, smallMutableArrayPrimTyConKey,
-    stringTyConKey,
-    ccArrowTyConKey, ctArrowTyConKey, tcArrowTyConKey :: KnownKey
+addrPrimTyConKey, arrayPrimTyConKey, boolTyConKey, byteArrayPrimTyConKey,
+  charPrimTyConKey, charTyConKey, doublePrimTyConKey, doubleTyConKey,
+  floatPrimTyConKey, floatTyConKey, fUNTyConKey, intPrimTyConKey, intTyConKey,
+  int8TyConKey, int16TyConKey, int8PrimTyConKey, int16PrimTyConKey,
+  int32PrimTyConKey, int32TyConKey, int64PrimTyConKey, int64TyConKey,
+  integerTyConKey, naturalTyConKey, listTyConKey, maybeTyConKey,
+  weakPrimTyConKey, mutableArrayPrimTyConKey, mutableByteArrayPrimTyConKey,
+  orderingTyConKey, mVarPrimTyConKey, ratioTyConKey, rationalTyConKey,
+  realWorldTyConKey, stablePtrPrimTyConKey, stablePtrTyConKey, eqTyConKey,
+  heqTyConKey, smallArrayPrimTyConKey, smallMutableArrayPrimTyConKey,
+  stringTyConKey, ccArrowTyConKey, ctArrowTyConKey, tcArrowTyConKey :: KnownKey
 addrPrimTyConKey                        = mkPreludeTyConUnique  1
 arrayPrimTyConKey                       = mkPreludeTyConUnique  3
 boolTyConKey                            = mkPreludeTyConUnique  4
@@ -548,7 +520,6 @@ integerTyConKey                         = mkPreludeTyConUnique 24
 naturalTyConKey                         = mkPreludeTyConUnique 25
 
 listTyConKey                            = mkPreludeTyConUnique 26
-foreignObjPrimTyConKey                  = mkPreludeTyConUnique 27
 maybeTyConKey                           = mkPreludeTyConUnique 28
 weakPrimTyConKey                        = mkPreludeTyConUnique 29
 mutableArrayPrimTyConKey                = mkPreludeTyConUnique 30
@@ -568,20 +539,16 @@ ctArrowTyConKey                       = mkPreludeTyConUnique 42
 ccArrowTyConKey                       = mkPreludeTyConUnique 43
 tcArrowTyConKey                       = mkPreludeTyConUnique 44
 
-statePrimTyConKey, stableNamePrimTyConKey, stableNameTyConKey,
-    mutVarPrimTyConKey, ioTyConKey,
-    wordPrimTyConKey, wordTyConKey, word8PrimTyConKey, word8TyConKey,
-    word16PrimTyConKey, word16TyConKey, word32PrimTyConKey, word32TyConKey,
-    word64PrimTyConKey, word64TyConKey,
-    kindConKey, boxityConKey,
-    typeConKey, threadIdPrimTyConKey, bcoPrimTyConKey, ptrTyConKey,
-    funPtrTyConKey, tVarPrimTyConKey, eqPrimTyConKey,
-    eqReprPrimTyConKey, eqPhantPrimTyConKey,
-    compactPrimTyConKey, stackSnapshotPrimTyConKey,
-    promptTagPrimTyConKey, constPtrTyConKey, jsvalTyConKey :: KnownKey
+statePrimTyConKey, stableNamePrimTyConKey, mutVarPrimTyConKey, ioTyConKey,
+  wordPrimTyConKey, wordTyConKey, word8PrimTyConKey, word8TyConKey,
+  word16PrimTyConKey, word16TyConKey, word32PrimTyConKey, word32TyConKey,
+  word64PrimTyConKey, word64TyConKey, threadIdPrimTyConKey, bcoPrimTyConKey,
+  ptrTyConKey, funPtrTyConKey, tVarPrimTyConKey, eqPrimTyConKey,
+  eqReprPrimTyConKey, eqPhantPrimTyConKey, compactPrimTyConKey,
+  stackSnapshotPrimTyConKey, promptTagPrimTyConKey, constPtrTyConKey,
+  jsvalTyConKey :: KnownKey
 statePrimTyConKey                       = mkPreludeTyConUnique 50
 stableNamePrimTyConKey                  = mkPreludeTyConUnique 51
-stableNameTyConKey                      = mkPreludeTyConUnique 52
 eqPrimTyConKey                          = mkPreludeTyConUnique 53
 eqReprPrimTyConKey                      = mkPreludeTyConUnique 54
 eqPhantPrimTyConKey                     = mkPreludeTyConUnique 55
@@ -597,9 +564,6 @@ word32PrimTyConKey                      = mkPreludeTyConUnique 65
 word32TyConKey                          = mkPreludeTyConUnique 66
 word64PrimTyConKey                      = mkPreludeTyConUnique 67
 word64TyConKey                          = mkPreludeTyConUnique 68
-kindConKey                              = mkPreludeTyConUnique 72
-boxityConKey                            = mkPreludeTyConUnique 73
-typeConKey                              = mkPreludeTyConUnique 74
 threadIdPrimTyConKey                    = mkPreludeTyConUnique 75
 bcoPrimTyConKey                         = mkPreludeTyConUnique 76
 ptrTyConKey                             = mkPreludeTyConUnique 77
@@ -608,18 +572,6 @@ tVarPrimTyConKey                        = mkPreludeTyConUnique 79
 compactPrimTyConKey                     = mkPreludeTyConUnique 80
 stackSnapshotPrimTyConKey               = mkPreludeTyConUnique 81
 promptTagPrimTyConKey                   = mkPreludeTyConUnique 82
-
-eitherTyConKey :: KnownKey
-eitherTyConKey                          = mkPreludeTyConUnique 84
-
-voidTyConKey :: KnownKey
-voidTyConKey                            = mkPreludeTyConUnique 85
-
-nonEmptyTyConKey :: KnownKey
-nonEmptyTyConKey                        = mkPreludeTyConUnique 86
-
-dictTyConKey :: KnownKey
-dictTyConKey                            = mkPreludeTyConUnique 87
 
 -- Kind constructors
 liftedTypeKindTyConKey, unliftedTypeKindTyConKey,
@@ -646,42 +598,8 @@ pluginTyConKey, frontendPluginTyConKey :: KnownKey
 pluginTyConKey                          = mkPreludeTyConUnique 102
 frontendPluginTyConKey                  = mkPreludeTyConUnique 103
 
-trTyConTyConKey, trModuleTyConKey,
-  kindRepTyConKey :: KnownKey
+trTyConTyConKey :: KnownKey
 trTyConTyConKey                         = mkPreludeTyConUnique 104
-trModuleTyConKey                        = mkPreludeTyConUnique 105
-kindRepTyConKey                         = mkPreludeTyConUnique 107
-
--- Generics (Unique keys)
-v1TyConKey, u1TyConKey, par1TyConKey, rec1TyConKey,
-  sumTyConKey, prodTyConKey, compTyConKey, rec0TyConKey,
-  d1TyConKey, c1TyConKey, s1TyConKey, repTyConKey, rep1TyConKey,
-  uAddrTyConKey, uCharTyConKey, uDoubleTyConKey,
-  uFloatTyConKey, uIntTyConKey, uWordTyConKey :: KnownKey
-
-v1TyConKey    = mkPreludeTyConUnique 135
-u1TyConKey    = mkPreludeTyConUnique 136
-par1TyConKey  = mkPreludeTyConUnique 137
-rec1TyConKey  = mkPreludeTyConUnique 138
-
-sumTyConKey   = mkPreludeTyConUnique 141
-prodTyConKey  = mkPreludeTyConUnique 142
-compTyConKey  = mkPreludeTyConUnique 143
-
-rec0TyConKey  = mkPreludeTyConUnique 149
-d1TyConKey    = mkPreludeTyConUnique 151
-c1TyConKey    = mkPreludeTyConUnique 152
-s1TyConKey    = mkPreludeTyConUnique 153
-
-repTyConKey  = mkPreludeTyConUnique 155
-rep1TyConKey = mkPreludeTyConUnique 156
-
-uAddrTyConKey   = mkPreludeTyConUnique 158
-uCharTyConKey   = mkPreludeTyConUnique 159
-uDoubleTyConKey = mkPreludeTyConUnique 160
-uFloatTyConKey  = mkPreludeTyConUnique 161
-uIntTyConKey    = mkPreludeTyConUnique 162
-uWordTyConKey   = mkPreludeTyConUnique 163
 
 -- "Unsatisfiable" constraint
 unsatisfiableClassKey :: KnownKey
@@ -711,12 +629,6 @@ smallMutableArrayPrimTyConKey = mkPreludeTyConUnique  188
 
 callStackTyConKey :: KnownKey
 callStackTyConKey = mkPreludeTyConUnique 191
-
--- Typeables
-someTypeRepTyConKey, someTypeRepDataConKey :: KnownKey
-someTypeRepTyConKey   = mkPreludeTyConUnique 193
-someTypeRepDataConKey = mkPreludeTyConUnique 194
-
 
 typeSymbolAppendFamNameKey :: KnownKey
 typeSymbolAppendFamNameKey = mkPreludeTyConUnique 195
@@ -751,11 +663,10 @@ liftClassKey = mkPreludeClassUnique 200
 ------------- Type-level Symbol, Nat, Char ----------
 --      USES TyConUniques 400-499
 -----------------------------------------------------
-typeSymbolKindConNameKey, typeCharKindConNameKey,
+typeSymbolKindConNameKey,
   typeNatAddTyFamNameKey, typeNatMulTyFamNameKey, typeNatExpTyFamNameKey,
   typeNatSubTyFamNameKey
   , typeSymbolCmpTyFamNameKey, typeNatCmpTyFamNameKey, typeCharCmpTyFamNameKey
-  , typeLeqCharTyFamNameKey
   , typeNatDivTyFamNameKey
   , typeNatModTyFamNameKey
   , typeNatLogTyFamNameKey
@@ -764,7 +675,6 @@ typeSymbolKindConNameKey, typeCharKindConNameKey,
   , exceptionContextTyConKey, unsafeUnpackJSStringUtf8ShShKey
   :: KnownKey
 typeSymbolKindConNameKey  = mkPreludeTyConUnique 400
-typeCharKindConNameKey    = mkPreludeTyConUnique 401
 typeNatAddTyFamNameKey    = mkPreludeTyConUnique 402
 typeNatMulTyFamNameKey    = mkPreludeTyConUnique 403
 typeNatExpTyFamNameKey    = mkPreludeTyConUnique 404
@@ -772,7 +682,6 @@ typeNatSubTyFamNameKey    = mkPreludeTyConUnique 405
 typeSymbolCmpTyFamNameKey = mkPreludeTyConUnique 406
 typeNatCmpTyFamNameKey    = mkPreludeTyConUnique 407
 typeCharCmpTyFamNameKey   = mkPreludeTyConUnique 408
-typeLeqCharTyFamNameKey   = mkPreludeTyConUnique 409
 typeNatDivTyFamNameKey  = mkPreludeTyConUnique 410
 typeNatModTyFamNameKey  = mkPreludeTyConUnique 411
 typeNatLogTyFamNameKey  = mkPreludeTyConUnique 412
@@ -797,10 +706,9 @@ unsafeUnpackJSStringUtf8ShShKey  = mkPreludeMiscIdUnique 805
 -}
 
 charDataConKey, consDataConKey, doubleDataConKey, falseDataConKey,
-    floatDataConKey, intDataConKey, nilDataConKey,
-    ratioDataConKey, stableNameDataConKey, trueDataConKey, wordDataConKey,
-    word8DataConKey, ioDataConKey, heqDataConKey,
-    eqDataConKey, nothingDataConKey, justDataConKey :: KnownKey
+  floatDataConKey, intDataConKey, nilDataConKey, ratioDataConKey,
+  trueDataConKey, wordDataConKey, word8DataConKey, heqDataConKey, eqDataConKey,
+  nothingDataConKey, justDataConKey :: KnownKey
 
 charDataConKey                          = mkPreludeDataConUnique  1
 consDataConKey                          = mkPreludeDataConUnique  2
@@ -814,30 +722,14 @@ eqDataConKey                            = mkPreludeDataConUnique  9
 nilDataConKey                           = mkPreludeDataConUnique 10
 ratioDataConKey                         = mkPreludeDataConUnique 11
 word8DataConKey                         = mkPreludeDataConUnique 12
-stableNameDataConKey                    = mkPreludeDataConUnique 13
 trueDataConKey                          = mkPreludeDataConUnique 14
 wordDataConKey                          = mkPreludeDataConUnique 15
-ioDataConKey                            = mkPreludeDataConUnique 16
 heqDataConKey                           = mkPreludeDataConUnique 18
-
--- Generic data constructors
-crossDataConKey, inlDataConKey, inrDataConKey, genUnitDataConKey :: KnownKey
-crossDataConKey                         = mkPreludeDataConUnique 20
-inlDataConKey                           = mkPreludeDataConUnique 21
-inrDataConKey                           = mkPreludeDataConUnique 22
-genUnitDataConKey                       = mkPreludeDataConUnique 23
-
-leftDataConKey, rightDataConKey :: KnownKey
-leftDataConKey                          = mkPreludeDataConUnique 25
-rightDataConKey                         = mkPreludeDataConUnique 26
 
 ordLTDataConKey, ordEQDataConKey, ordGTDataConKey :: KnownKey
 ordLTDataConKey                         = mkPreludeDataConUnique 27
 ordEQDataConKey                         = mkPreludeDataConUnique 28
 ordGTDataConKey                         = mkPreludeDataConUnique 29
-
-mkDictDataConKey :: KnownKey
-mkDictDataConKey                        = mkPreludeDataConUnique 30
 
 coercibleDataConKey :: KnownKey
 coercibleDataConKey                     = mkPreludeDataConUnique 32
@@ -847,12 +739,6 @@ staticPtrDataConKey                     = mkPreludeDataConUnique 33
 
 staticPtrInfoDataConKey :: KnownKey
 staticPtrInfoDataConKey                 = mkPreludeDataConUnique 34
-
-trTyConDataConKey, trModuleDataConKey,
-  trNameSDataConKey :: KnownKey
-trTyConDataConKey                       = mkPreludeDataConUnique 41
-trModuleDataConKey                      = mkPreludeDataConUnique 43
-trNameSDataConKey                       = mkPreludeDataConUnique 45
 
 typeErrorTextDataConKey,
   typeErrorAppendDataConKey,
@@ -864,30 +750,6 @@ typeErrorAppendDataConKey               = mkPreludeDataConUnique 51
 typeErrorVAppendDataConKey              = mkPreludeDataConUnique 52
 typeErrorShowTypeDataConKey             = mkPreludeDataConUnique 53
 
-prefixIDataConKey, infixIDataConKey, leftAssociativeDataConKey,
-    rightAssociativeDataConKey, notAssociativeDataConKey,
-    sourceUnpackDataConKey, sourceNoUnpackDataConKey,
-    noSourceUnpackednessDataConKey, sourceLazyDataConKey,
-    sourceStrictDataConKey, noSourceStrictnessDataConKey,
-    decidedLazyDataConKey, decidedStrictDataConKey, decidedUnpackDataConKey,
-    metaDataDataConKey, metaConsDataConKey, metaSelDataConKey :: KnownKey
-prefixIDataConKey                       = mkPreludeDataConUnique 54
-infixIDataConKey                        = mkPreludeDataConUnique 55
-leftAssociativeDataConKey               = mkPreludeDataConUnique 56
-rightAssociativeDataConKey              = mkPreludeDataConUnique 57
-notAssociativeDataConKey                = mkPreludeDataConUnique 58
-sourceUnpackDataConKey                  = mkPreludeDataConUnique 59
-sourceNoUnpackDataConKey                = mkPreludeDataConUnique 60
-noSourceUnpackednessDataConKey          = mkPreludeDataConUnique 61
-sourceLazyDataConKey                    = mkPreludeDataConUnique 62
-sourceStrictDataConKey                  = mkPreludeDataConUnique 63
-noSourceStrictnessDataConKey            = mkPreludeDataConUnique 64
-decidedLazyDataConKey                   = mkPreludeDataConUnique 65
-decidedStrictDataConKey                 = mkPreludeDataConUnique 66
-decidedUnpackDataConKey                 = mkPreludeDataConUnique 67
-metaDataDataConKey                      = mkPreludeDataConUnique 68
-metaConsDataConKey                      = mkPreludeDataConUnique 69
-metaSelDataConKey                       = mkPreludeDataConUnique 70
 
 vecRepDataConKey, sumRepDataConKey,
   tupleRepDataConKey, boxedRepDataConKey :: KnownKey
@@ -924,21 +786,7 @@ vecElemDataConKeys :: [KnownKey]
 vecElemDataConKeys = map mkPreludeDataConUnique [96..105]
 
 -- Typeable things
-kindRepTyConAppDataConKey, kindRepVarDataConKey, kindRepAppDataConKey,
-    kindRepFunDataConKey, kindRepTYPEDataConKey,
-    kindRepTypeLitSDataConKey
-    :: KnownKey
-kindRepTyConAppDataConKey = mkPreludeDataConUnique 106
-kindRepVarDataConKey      = mkPreludeDataConUnique 107
-kindRepAppDataConKey      = mkPreludeDataConUnique 108
-kindRepFunDataConKey      = mkPreludeDataConUnique 109
-kindRepTYPEDataConKey     = mkPreludeDataConUnique 110
-kindRepTypeLitSDataConKey = mkPreludeDataConUnique 111
 
-typeLitSymbolDataConKey, typeLitNatDataConKey, typeLitCharDataConKey :: KnownKey
-typeLitSymbolDataConKey   = mkPreludeDataConUnique 113
-typeLitNatDataConKey      = mkPreludeDataConUnique 114
-typeLitCharDataConKey     = mkPreludeDataConUnique 115
 
 -- Unsafe equality
 unsafeReflDataConKey :: KnownKey
@@ -974,7 +822,7 @@ naturalNBDataConKey       = mkPreludeDataConUnique 124
 -}
 
 wildCardKey, absentErrorIdKey, absentConstraintErrorIdKey, augmentIdKey,
-    buildIdKey, foldrIdKey, recSelErrorIdKey,
+    buildIdKey, recSelErrorIdKey,
     seqIdKey, eqStringIdKey,
     noMethodBindingErrorIdKey, nonExhaustiveGuardsErrorIdKey,
     impossibleErrorIdKey, impossibleConstraintErrorIdKey,
@@ -983,15 +831,13 @@ wildCardKey, absentErrorIdKey, absentConstraintErrorIdKey, augmentIdKey,
     unpackCStringUtf8IdKey, unpackCStringAppendUtf8IdKey, unpackCStringFoldrUtf8IdKey,
     unpackCStringIdKey, unpackCStringAppendIdKey, unpackCStringFoldrIdKey,
     typeErrorIdKey, divIntIdKey, modIntIdKey,
-    absentSumFieldErrorIdKey, cstringLengthIdKey, composeIdKey
-    :: KnownKey
+    absentSumFieldErrorIdKey, cstringLengthIdKey :: KnownKey
 
 wildCardKey                    = mkPreludeMiscIdUnique  0  -- See Note [WildCard binders]
 absentErrorIdKey               = mkPreludeMiscIdUnique  1
 absentConstraintErrorIdKey     = mkPreludeMiscIdUnique  2
 augmentIdKey                   = mkPreludeMiscIdUnique  3
 buildIdKey                     = mkPreludeMiscIdUnique  5
-foldrIdKey                     = mkPreludeMiscIdUnique  6
 recSelErrorIdKey               = mkPreludeMiscIdUnique  7
 seqIdKey                       = mkPreludeMiscIdUnique  8
 absentSumFieldErrorIdKey       = mkPreludeMiscIdUnique  9
@@ -1017,15 +863,8 @@ typeErrorIdKey                = mkPreludeMiscIdUnique 25
 divIntIdKey                   = mkPreludeMiscIdUnique 26
 modIntIdKey                   = mkPreludeMiscIdUnique 27
 cstringLengthIdKey            = mkPreludeMiscIdUnique 28
-composeIdKey                  = mkPreludeMiscIdUnique 29
 
-bindIOIdKey, returnIOIdKey, newStablePtrIdKey,
-    printIdKey, nullAddrIdKey, voidArgIdKey,
-    otherwiseIdKey, assertIdKey :: KnownKey
-bindIOIdKey                   = mkPreludeMiscIdUnique 34
-returnIOIdKey                 = mkPreludeMiscIdUnique 35
-newStablePtrIdKey             = mkPreludeMiscIdUnique 36
-printIdKey                    = mkPreludeMiscIdUnique 37
+nullAddrIdKey, voidArgIdKey, otherwiseIdKey, assertIdKey :: KnownKey
 nullAddrIdKey                 = mkPreludeMiscIdUnique 39
 voidArgIdKey                  = mkPreludeMiscIdUnique 40
 otherwiseIdKey                = mkPreludeMiscIdUnique 43
@@ -1035,18 +874,14 @@ leftSectionKey, rightSectionKey :: KnownKey
 leftSectionKey                = mkPreludeMiscIdUnique 45
 rightSectionKey               = mkPreludeMiscIdUnique 46
 
-rootMainKey, runMainKey :: KnownKey
+rootMainKey :: KnownKey
 rootMainKey                   = mkPreludeMiscIdUnique 101
-runMainKey                    = mkPreludeMiscIdUnique 102
 
-thenIOIdKey, lazyIdKey, oneShotKey, runRWKey :: KnownKey
-thenIOIdKey                   = mkPreludeMiscIdUnique 103
+lazyIdKey, oneShotKey, runRWKey :: KnownKey
 lazyIdKey                     = mkPreludeMiscIdUnique 104
 oneShotKey                    = mkPreludeMiscIdUnique 106
 runRWKey                      = mkPreludeMiscIdUnique 107
 
-traceKey :: KnownKey
-traceKey                      = mkPreludeMiscIdUnique 108
 
 nospecIdKey :: KnownKey
 nospecIdKey                   = mkPreludeMiscIdUnique 109
@@ -1055,8 +890,7 @@ inlineIdKey, noinlineIdKey, noinlineConstraintIdKey :: KnownKey
 inlineIdKey                   = mkPreludeMiscIdUnique 120
 -- see below
 
-mapIdKey, dollarIdKey, coercionTokenIdKey, considerAccessibleIdKey :: KnownKey
-mapIdKey                = mkPreludeMiscIdUnique 121
+dollarIdKey, coercionTokenIdKey, considerAccessibleIdKey :: KnownKey
 dollarIdKey             = mkPreludeMiscIdUnique 123
 coercionTokenIdKey      = mkPreludeMiscIdUnique 124
 considerAccessibleIdKey = mkPreludeMiscIdUnique 125
@@ -1080,59 +914,16 @@ coerceKey              = mkPreludeMiscIdUnique 135
 unboundKey :: KnownKey
 unboundKey             = mkPreludeMiscIdUnique 136
 
-fromIntegerClassOpKey, minusClassOpKey, fromRationalClassOpKey,
-    enumFromClassOpKey, enumFromThenClassOpKey, enumFromToClassOpKey,
-    enumFromThenToClassOpKey, negateClassOpKey,
-    bindMClassOpKey, thenMClassOpKey, returnMClassOpKey, fmapClassOpKey
-    :: KnownKey
-fromIntegerClassOpKey         = mkPreludeMiscIdUnique 140
-minusClassOpKey               = mkPreludeMiscIdUnique 141
-fromRationalClassOpKey        = mkPreludeMiscIdUnique 142
-enumFromClassOpKey            = mkPreludeMiscIdUnique 143
-enumFromThenClassOpKey        = mkPreludeMiscIdUnique 144
-enumFromToClassOpKey          = mkPreludeMiscIdUnique 145
-enumFromThenToClassOpKey      = mkPreludeMiscIdUnique 146
-
-eqClassOpKey, geClassOpKey, leClassOpKey,
-   ltClassOpKey, gtClassOpKey, compareClassOpKey :: KnownKey
-eqClassOpKey                  = mkPreludeMiscIdUnique 147
-geClassOpKey                  = mkPreludeMiscIdUnique 148
-leClassOpKey                  = mkPreludeMiscIdUnique 149
-ltClassOpKey                  = mkPreludeMiscIdUnique 150
-gtClassOpKey                  = mkPreludeMiscIdUnique 151
-compareClassOpKey             = mkPreludeMiscIdUnique 152
 
 
-negateClassOpKey              = mkPreludeMiscIdUnique 153
+bindMClassOpKey, thenMClassOpKey, returnMClassOpKey :: KnownKey
 bindMClassOpKey               = mkPreludeMiscIdUnique 154
 thenMClassOpKey               = mkPreludeMiscIdUnique 155 -- (>>)
-fmapClassOpKey                = mkPreludeMiscIdUnique 156
 returnMClassOpKey             = mkPreludeMiscIdUnique 157
-
--- Recursive do notation
-mfixIdKey :: KnownKey
-mfixIdKey       = mkPreludeMiscIdUnique 158
 
 -- MonadFail operations
 failMClassOpKey :: KnownKey
 failMClassOpKey = mkPreludeMiscIdUnique 159
-
--- fromLabel
-fromLabelClassOpKey :: KnownKey
-fromLabelClassOpKey = mkPreludeMiscIdUnique 160
-
--- Arrow notation
-arrAIdKey, composeAIdKey, firstAIdKey, appAIdKey, choiceAIdKey,
-    loopAIdKey :: KnownKey
-arrAIdKey       = mkPreludeMiscIdUnique 180
-composeAIdKey   = mkPreludeMiscIdUnique 181 -- >>>
-firstAIdKey     = mkPreludeMiscIdUnique 182
-appAIdKey       = mkPreludeMiscIdUnique 183
-choiceAIdKey    = mkPreludeMiscIdUnique 184 --  |||
-loopAIdKey      = mkPreludeMiscIdUnique 185
-
-fromStringClassOpKey :: KnownKey
-fromStringClassOpKey = mkPreludeMiscIdUnique 186
 
 -- Conversion functions
 fromIntegralIdKey, realToFracIdKey, toIntegerClassOpKey, toRationalClassOpKey :: KnownKey
@@ -1141,16 +932,8 @@ realToFracIdKey      = mkPreludeMiscIdUnique 191
 toIntegerClassOpKey  = mkPreludeMiscIdUnique 192
 toRationalClassOpKey = mkPreludeMiscIdUnique 193
 
--- Monad comprehensions
-guardMIdKey, mzipIdKey :: KnownKey
-guardMIdKey     = mkPreludeMiscIdUnique 194
-mzipIdKey       = mkPreludeMiscIdUnique 196
-
 -- Overloaded lists
-isListClassKey, fromListClassOpKey, fromListNClassOpKey, toListClassOpKey :: KnownKey
-isListClassKey      = mkPreludeMiscIdUnique 198
-fromListClassOpKey  = mkPreludeMiscIdUnique 199
-fromListNClassOpKey = mkPreludeMiscIdUnique 500
+toListClassOpKey :: KnownKey
 toListClassOpKey    = mkPreludeMiscIdUnique 501
 
 proxyHashKey :: KnownKey
@@ -1160,37 +943,6 @@ proxyHashKey = mkPreludeMiscIdUnique 502
 --      GHC.Builtin.TH: USES IdUniques 200-499
 -----------------------------------------------------
 
--- Used to make `Typeable` dictionaries
-mkTyConKey
-  , mkTrConKey
-  , mkTrAppCheckedKey
-  , mkTrFunKey
-  , typeNatTypeRepKey
-  , typeSymbolTypeRepKey
-  , typeCharTypeRepKey
-  , typeRepIdKey
-  :: KnownKey
-mkTyConKey            = mkPreludeMiscIdUnique 503
-mkTrConKey            = mkPreludeMiscIdUnique 505
-mkTrAppCheckedKey     = mkPreludeMiscIdUnique 506
-typeNatTypeRepKey     = mkPreludeMiscIdUnique 507
-typeSymbolTypeRepKey  = mkPreludeMiscIdUnique 508
-typeCharTypeRepKey    = mkPreludeMiscIdUnique 509
-typeRepIdKey          = mkPreludeMiscIdUnique 510
-mkTrFunKey            = mkPreludeMiscIdUnique 511
-
--- KindReps for common cases
-starKindRepKey, starArrStarKindRepKey, starArrStarArrStarKindRepKey, constraintKindRepKey :: KnownKey
-starKindRepKey               = mkPreludeMiscIdUnique 520
-starArrStarKindRepKey        = mkPreludeMiscIdUnique 521
-starArrStarArrStarKindRepKey = mkPreludeMiscIdUnique 522
-constraintKindRepKey         = mkPreludeMiscIdUnique 523
-
--- Dynamic
-toDynIdKey :: KnownKey
-toDynIdKey            = mkPreludeMiscIdUnique 530
-
-
 heqSCSelIdKey, eqSCSelIdKey, coercibleSCSelIdKey :: KnownKey
 eqSCSelIdKey        = mkPreludeMiscIdUnique 551
 heqSCSelIdKey       = mkPreludeMiscIdUnique 552
@@ -1199,13 +951,9 @@ coercibleSCSelIdKey = mkPreludeMiscIdUnique 553
 sappendClassOpKey :: KnownKey
 sappendClassOpKey = mkPreludeMiscIdUnique 554
 
-memptyClassOpKey, mappendClassOpKey, mconcatClassOpKey :: KnownKey
-memptyClassOpKey  = mkPreludeMiscIdUnique 555
+mappendClassOpKey :: KnownKey
 mappendClassOpKey = mkPreludeMiscIdUnique 556
-mconcatClassOpKey = mkPreludeMiscIdUnique 557
 
-fromStaticPtrClassOpKey :: KnownKey
-fromStaticPtrClassOpKey = mkPreludeMiscIdUnique 560
 
 makeStaticKey :: KnownKey
 makeStaticKey = mkPreludeMiscIdUnique 561
@@ -1346,13 +1094,3 @@ naturalLcmIdKey            = mkPreludeMiscIdUnique 679
 bignatEqIdKey              = mkPreludeMiscIdUnique 691
 bignatCompareIdKey         = mkPreludeMiscIdUnique 692
 bignatCompareWordIdKey     = mkPreludeMiscIdUnique 693
-
-
-------------------------------------------------------
--- ghci optimization for big rationals 700-749 uniques
-------------------------------------------------------
-
--- Creating rationals at runtime.
-mkRationalBase2IdKey, mkRationalBase10IdKey :: KnownKey
-mkRationalBase2IdKey  = mkPreludeMiscIdUnique 700
-mkRationalBase10IdKey = mkPreludeMiscIdUnique 701 :: KnownKey
