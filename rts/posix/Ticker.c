@@ -120,6 +120,13 @@ static Condition block_confirmed_cond;
 // acknowledgement.
 static bool pause_request;
 
+#if defined(THREADED_RTS)
+// Atomic variable used by the ctl-c handler (posix signal handler) to
+// communicate that the ticker thread should wake up the rts. This
+// communication is one-way, with no acknowledgement.
+static bool interrupt_request;
+#endif
+
 // Atomic variable used by other threads to communicate that they want the
 // ticker thread to exit.
 static bool exit_request;
@@ -175,6 +182,14 @@ void unpauseTicker(void)
     RELEASE_STORE_ALWAYS(&pause_request, false);
     sendFdWakeup(notifyfd_w);
 }
+
+#if defined(THREADED_RTS)
+void wakeUpRtsViaTicker(void)
+{
+    RELAXED_STORE_ALWAYS(&interrupt_request, true);
+    sendFdWakeup(notifyfd_w);
+}
+#endif
 
 // Synchronous. Not idempotent.
 // The ticker is guaranteed stopped after this.
@@ -270,6 +285,13 @@ static void *ticker_thread_func(void *_handle_tick)
                 block_confirmed = false;
                 OS_RELEASE_LOCK(&block_confirmed_mutex);
             }
+
+#if defined(THREADED_RTS)
+            if (RELAXED_LOAD_ALWAYS(&interrupt_request)) {
+                RELEASE_STORE_ALWAYS(&interrupt_request, false);
+                wakeUpRts();
+            }
+#endif
 
         } else if (errno != EINTR) {
             // While the RTS attempts to mask signals, some foreign libraries
