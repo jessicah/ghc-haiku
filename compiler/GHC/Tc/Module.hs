@@ -2989,7 +2989,7 @@ tcRnGetInfo hsc_env name
        ; thing  <- tcRnLookupName' name
        ; fixity <- lookupFixityRn name
        ; (cls_insts, fam_insts) <- lookupInsts thing
-       ; let info = oldLookupKnownNameInfo name
+       ; let info = lookupKnownNameInfo name
        ; return (thing, fixity, cls_insts, fam_insts, info) }
 
 
