@@ -8,7 +8,7 @@ import GHC.Internal.Enum
 import GHC.Internal.Err (error)
 import GHC.Internal.Num
 import GHC.Internal.Show
-import GHC.Internal.Stack.Types
+import GHC.Internal.Stack.Types as Rebindable
 import GHC.Internal.Real
 
 -- This file is a copy of GHC.Internal.Stack.Constants, but compiled with PROFILING
