@@ -140,7 +140,7 @@ knownKeyTable
     , (mkTcOcc "Functor",      functorClassKey)
     , (mkTcOcc "Lift",         liftClassKey)
     , (mkTcOcc "MonadPlus",    monadPlusClassKey)
-    , (mkTcOcc "MonadFail",    monadPlusClassKey)
+    , (mkTcOcc "MonadFail",    monadFailClassKey)
 
     -- Numeric classes
     , (mkTcOcc "Num",               numClassKey)
