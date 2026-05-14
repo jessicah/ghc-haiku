@@ -32,7 +32,7 @@ module GHC.Internal.Records
 
 import GHC.Internal.Base
 import GHC.Internal.Err( error )
-import GHC.Internal.Stack.Types
+import GHC.Internal.Stack.Types as Rebindable
 
 -- | Constraint representing the fact that the field @x@ belongs to
 -- the record type @r@ and has field type @a@.  This will be solved

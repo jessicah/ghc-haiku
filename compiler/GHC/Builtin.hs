@@ -26,11 +26,15 @@ module GHC.Builtin (
         knownKeyTable, knownKeyOccMap, knownKeyUniqMap,
         knownKeyOccName, knownKeyOccName_maybe,
 
+        -- * Known names
+        isWiredInKnownKeyName,
+        lookupWiredInKnownKeyName,
+        lookupKnownNameInfo,
+
         -- * Random other things
         maybeCharLikeCon, maybeIntLikeCon,
         allNameStrings, allNameStringList,
         itName, mkUnboundName, isUnboundName,
-        lookupKnownNameInfo,
 
         -- * Class categories
         isNumericClass, isStandardClass,
@@ -42,6 +46,7 @@ module GHC.Builtin (
 import GHC.Prelude
 
 
+import GHC.Builtin.Uniques
 import GHC.Builtin.PrimOps
 import GHC.Builtin.PrimOps.Ids
 import GHC.Builtin.WiredIn.Types
@@ -71,6 +76,10 @@ import GHC.Utils.Constants (debugIsOn)
 import GHC.Data.List.SetOps
 import GHC.Data.FastString
 import qualified GHC.Data.List.Infinite as Inf
+
+import Control.Applicative ((<|>))
+import Data.Maybe
+
 
 
 {- *********************************************************************
@@ -570,11 +579,17 @@ wiredInNames
                         Nothing -> []
 
 -- | Check the known-key names list of consistency.
--- (a) Distinct uniques
+-- (a) Unique is in-range
+-- (b) Distinct uniques
 knownKeyNamesOkay :: [Name] -> Maybe SDoc
 knownKeyNamesOkay all_names
-  | null badNamesPairs = Nothing
-  | otherwise = Just badNamesDoc
+  | ns@(_:_) <- filter (not . isValidKnownKeyUnique . getUnique) all_names
+  = Just $ text "    Out-of-range known-key uniques: " <>
+           brackets (pprWithCommas (ppr . nameOccName) ns)
+  | null badNamesPairs
+  = Nothing
+  | otherwise
+  = Just badNamesDoc
   where
     namesEnv      = foldl' (\m n -> extendNameEnv_Acc (:) Utils.singleton m n n)
                            emptyUFM all_names
@@ -590,6 +605,25 @@ knownKeyNamesOkay all_names
                            pprUniqueAlways uniq <>
                            text ": " <>
                            brackets (pprWithCommas (ppr . nameOccName) ns)
+
+-- | Given a 'Unique' lookup its associated 'Name' if it corresponds to a
+-- wired-in thing.
+lookupWiredInKnownKeyName :: Unique -> Maybe Name
+lookupWiredInKnownKeyName u =
+    knownUniqueTupleName u <|> lookupUFM_Directly wiredInNamesMap u
+
+-- | Is a 'Name' a wired-in known-key name?
+isWiredInKnownKeyName :: Name -> Bool
+isWiredInKnownKeyName n =
+    isJust (knownUniqueTupleName $ nameUnique n) || elemUFM n wiredInNamesMap
+
+-- | Maps 'Unique's to known-key names.
+--
+-- The type is @UniqFM Name Name@ to denote that the 'Unique's used
+-- in the domain are 'Unique's associated with 'Name's (as opposed
+-- to some other namespace of 'Unique's).
+wiredInNamesMap :: UniqFM Name Name
+wiredInNamesMap = listToIdentityUFM wiredInNames
 
 -- | Given a 'Unique' lookup any associated arbitrary SDoc's to be displayed by
 -- GHCi's ':info' command.
