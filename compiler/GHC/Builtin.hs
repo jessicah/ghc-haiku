@@ -26,11 +26,6 @@ module GHC.Builtin (
         knownKeyTable, knownKeyOccMap, knownKeyUniqMap,
         knownKeyOccName, knownKeyOccName_maybe,
 
-        -- * Known-occ names
-        oldIsKnownKeyName,
-        oldLookupKnownKeyName,
-        oldLookupKnownNameInfo,
-
         -- * Random other things
         maybeCharLikeCon, maybeIntLikeCon,
         allNameStrings, allNameStringList,
@@ -46,7 +41,6 @@ module GHC.Builtin (
 import GHC.Prelude
 
 
-import GHC.Builtin.Uniques
 import GHC.Builtin.PrimOps
 import GHC.Builtin.PrimOps.Ids
 import GHC.Builtin.WiredIn.Types
@@ -76,10 +70,6 @@ import GHC.Utils.Constants (debugIsOn)
 import GHC.Data.List.SetOps
 import GHC.Data.FastString
 import qualified GHC.Data.List.Infinite as Inf
-
-import Control.Applicative ((<|>))
-import Data.Maybe
-
 
 
 {- *********************************************************************
@@ -579,17 +569,11 @@ wiredInNames
                         Nothing -> []
 
 -- | Check the known-key names list of consistency.
--- (a) Unique is in-range (ToDo: get rid of this)
--- (b) Distinct uniques
+-- (a) Distinct uniques
 knownKeyNamesOkay :: [Name] -> Maybe SDoc
 knownKeyNamesOkay all_names
-  | ns@(_:_) <- filter (not . isValidKnownKeyUnique . getUnique) all_names
-  = Just $ text "    Out-of-range known-key uniques: " <>
-           brackets (pprWithCommas (ppr . nameOccName) ns)
-  | null badNamesPairs
-  = Nothing
-  | otherwise
-  = Just badNamesDoc
+  | null badNamesPairs = Nothing
+  | otherwise = Just badNamesDoc
   where
     namesEnv      = foldl' (\m n -> extendNameEnv_Acc (:) Utils.singleton m n n)
                            emptyUFM all_names
@@ -605,47 +589,6 @@ knownKeyNamesOkay all_names
                            pprUniqueAlways uniq <>
                            text ": " <>
                            brackets (pprWithCommas (ppr . nameOccName) ns)
-
----------------  ToDo: get rid of these old-mechanism functions
----------------        when we complete the known-key tranitition
---------------   See #27013
-
--- | Given a 'Unique' lookup its associated 'Name' if it corresponds to a
--- known-key thing.
-oldLookupKnownKeyName :: Unique -> Maybe Name
-oldLookupKnownKeyName u =
-    knownUniqueName u <|> lookupUFM_Directly oldKnownKeysMap u
-
--- TODO: remove this once all knownkey names come from providers
--- | Is a 'Name' known-key?
-oldIsKnownKeyName :: Name -> Bool
-oldIsKnownKeyName n =
-    isJust (knownUniqueName $ nameUnique n) || elemUFM n oldKnownKeysMap
-
--- | Maps 'Unique's to known-key names.
---
--- The type is @UniqFM Name Name@ to denote that the 'Unique's used
--- in the domain are 'Unique's associated with 'Name's (as opposed
--- to some other namespace of 'Unique's).
-oldKnownKeysMap :: UniqFM Name Name
-oldKnownKeysMap = listToIdentityUFM wiredInNames
-
--- | Given a 'Unique' lookup any associated arbitrary SDoc's to be displayed by
--- GHCi's ':info' command.
-oldLookupKnownNameInfo :: Name -> SDoc
-oldLookupKnownNameInfo name = case lookupNameEnv knownNamesInfo name of
-    -- If we do find a doc, we add comment delimiters to make the output
-    -- of ':info' valid Haskell.
-    Nothing  -> empty
-    Just doc -> vcat [text "{-", doc, text "-}"]
-
--- A map from Uniques to SDocs, used in GHCi's ':info' command. (#12390)
-knownNamesInfo :: NameEnv SDoc
-knownNamesInfo = unitNameEnv coercibleTyConName $
-    vcat [ text "Coercible is a special constraint with custom solving rules."
-         , text "It is not a class."
-         , text "Please see section `The Coercible constraint`"
-         , text "of the user's guide for details." ]
 
 {-
 We let a lot of "non-standard" values be visible, so that we can make

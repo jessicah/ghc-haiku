@@ -32,14 +32,13 @@ module GHC.Iface.Binary (
 
 import GHC.Prelude
 
-import GHC.Builtin   ( knownKeyOccMap, oldIsKnownKeyName, oldLookupKnownKeyName )
+import GHC.Builtin   ( knownKeyOccMap )
 import GHC.Utils.Panic
 import GHC.Utils.Binary as Binary
 import GHC.Utils.Outputable
 
 import GHC.Types.Name
 import GHC.Types.Unique.FM
-import GHC.Types.Unique
 import GHC.Types.SrcLoc
 import GHC.Types.Name.Cache
 
@@ -58,7 +57,6 @@ import Control.Monad
 import Data.Array
 import Data.Array.IO
 import Data.Array.Unsafe
-import Data.Char
 import Data.IORef
 import Data.Map.Strict (Map)
 import Data.Word
@@ -703,42 +701,11 @@ getSymbolTable bh name_cache
                 ; writeArray mut_arr (fromIntegral i) name
                 ; return new_cache }
 
--- ROMES:TODO: KILL THIS from here to the end.
--- We no longer put uniques for known-occ names anymore, they'll be looked up
--- in the table.
--- No uniques in interface files!
-
-
--- Note [Symbol table representation of names]
--- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
--- An occurrence of a name in an interface file is serialized as a single 32-bit
--- word. The format of this word is:
---  00xxxxxx xxxxxxxx xxxxxxxx xxxxxxxx
---   A normal name. x is an index into the symbol table
---  10xxxxxx xxyyyyyy yyyyyyyy yyyyyyyy
---   A known-key name. x is the Unique's Char, y is the int part. We assume that
---   all known-key uniques fit in this space. This is asserted by
---   GHC.Builtin.knownKeyNamesOkay.
---
--- During serialization we check for known-key things using oldIsKnownKeyName.
--- During deserialization we use lookupKnownKeyName to get from the unique back
--- to its corresponding Name.
-
-
--- See Note [Symbol table representation of names]
 putName :: BinSymbolTable -> WriteBinHandle -> Name -> IO ()
 putName BinSymbolTable{
                bin_symtab_map = symtab_map_ref,
                bin_symtab_next = symtab_next }
         bh name
-  | oldIsKnownKeyName name
-  , let (c, u) = unpkUniqueGrimly (nameUnique name) -- INVARIANT: (ord c) fits in 8 bits
-  = -- assert (u < 2^(22 :: Int))
-    put_ bh (0x80000000
-             .|. (fromIntegral (ord c) `shiftL` 22)
-             .|. (fromIntegral u :: Word32))
-
-  | otherwise
   = do symtab_map <- readIORef symtab_map_ref
        case lookupUFM symtab_map name of
          Just (off,_) -> put_ bh (fromIntegral off :: Word32)
@@ -750,23 +717,8 @@ putName BinSymbolTable{
                 $! addToUFM symtab_map name (off,name)
             put_ bh (fromIntegral off :: Word32)
 
--- See Note [Symbol table representation of names]
 getSymtabName :: SymbolTable Name
               -> ReadBinHandle -> IO Name
 getSymtabName symtab bh = do
     i :: Word32 <- get bh
-    case i .&. 0xC0000000 of
-      0x00000000 -> return $! symtab ! fromIntegral i
-
-      0x80000000 ->
-        let
-          tag = chr (fromIntegral ((i .&. 0x3FC00000) `shiftR` 22))
-          ix  = fromIntegral i .&. 0x003FFFFF
-          u   = mkUniqueGrimilyWithTag tag ix
-        in
-          return $! case oldLookupKnownKeyName u of
-                      Nothing -> pprPanic "getSymtabName:unknown known-key unique"
-                                          (ppr i $$ ppr u $$ char tag $$ ppr ix)
-                      Just n  -> n
-
-      _ -> pprPanic "getSymtabName:unknown name tag" (ppr i)
+    return $! symtab ! fromIntegral i
