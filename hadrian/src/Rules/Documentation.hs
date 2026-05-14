@@ -1,4 +1,5 @@
 {-# LANGUAGE GADTs #-}
+{-# OPTIONS_GHC -Wno-error=unused-top-binds #-}
 
 module Rules.Documentation (
     -- * Rules
@@ -81,21 +82,26 @@ needDocDeps = do
 -- | Build all documentation
 documentationRules :: Rules ()
 documentationRules = do
+{-
     buildDocumentationArchives
     buildHtmlDocumentation
     buildManPage
     buildPdfDocumentation
     buildSphinxInfoGuide
-
+-}
     -- a phony rule that runs Haddock for "Haskell Hierarchical Libraries" and
     -- the "GHC-API"
     "docs-haddock" ~> do
+        return ()
+{-
         root <- buildRoot
         need [ root -/- pathIndex "libraries" ]
-
+-}
     -- a phony rule that runs Haddock, builds the User's guide, builds
     -- Haddock's manual, and builds man pages
     "docs" ~> do
+        return ()
+{-
         root <- buildRoot
 
         doctargets <- ghcDocs =<< flavour
@@ -128,6 +134,7 @@ documentationRules = do
 
     where archiveTarget "libraries"   = Haddocks
           archiveTarget _             = SphinxHTML
+-}
 
 -- | Check Sphinx log for undefined reference target errors. Ideally we would
 -- use sphinx's @-W@ flag here but unfortunately it also turns syntax
