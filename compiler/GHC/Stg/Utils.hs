@@ -148,7 +148,7 @@ allowTopLevelConApp platform ext_dyn_refs this_mod con args
   -- can be incompatible with some security restrictions, but note that
   -- ghc-internal and everything would need to be rebuilt. Note also that
   -- dynamic top level con apps increases symbol exports a lot.
-  | platformOS platform == OSMinGW32 = True
+  | platformOS platform == OSMinGW32 = False
 
   -- otherwise, allowed
   -- Sylvain: shouldn't this be False when (ext_dyn_refs && is_external_con_app)?
