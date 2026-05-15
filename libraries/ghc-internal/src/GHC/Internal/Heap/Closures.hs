@@ -41,6 +41,7 @@ module GHC.Internal.Heap.Closures (
     , asBox
     ) where
 
+import qualified GHC.Internal.Stack.Types as Rebindable
 import GHC.Internal.Show
 
 import GHC.Internal.Heap.Constants

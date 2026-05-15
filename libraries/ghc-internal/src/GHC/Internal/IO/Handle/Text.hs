@@ -36,6 +36,7 @@ module GHC.Internal.IO.Handle.Text (
         memcpy, hPutStrLn, hGetContents',
     ) where
 
+import qualified GHC.Internal.Stack.Types as Rebindable
 import GHC.Internal.Base
 import GHC.Internal.IO
 import GHC.Internal.IO.Buffer

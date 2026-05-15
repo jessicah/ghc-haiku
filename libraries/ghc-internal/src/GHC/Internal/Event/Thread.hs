@@ -28,6 +28,7 @@ import GHC.Internal.Types ()
 
 
 -- TODO: Use new Windows I/O manager
+import qualified GHC.Internal.Stack.Types as Rebindable
 import GHC.Internal.Base
 import GHC.Internal.Control.Exception (finally, SomeException, toException)
 import GHC.Internal.Data.Foldable (forM_, mapM_, sequence_)

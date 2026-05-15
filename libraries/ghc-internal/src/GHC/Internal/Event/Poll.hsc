@@ -10,6 +10,8 @@ module GHC.Internal.Event.Poll
     , available
     ) where
 
+import qualified GHC.Internal.Stack.Types as Rebindable
+
 #include "EventConfig.h"
 
 #if !defined(HAVE_POLL_H)

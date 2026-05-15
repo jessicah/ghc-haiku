@@ -36,6 +36,7 @@ module GHC.Internal.IO.Encoding (
         argvEncoding
     ) where
 
+import qualified GHC.Internal.Stack.Types as Rebindable
 import GHC.Internal.Base
 import GHC.Internal.IO.Exception
 import GHC.Internal.IO.Buffer

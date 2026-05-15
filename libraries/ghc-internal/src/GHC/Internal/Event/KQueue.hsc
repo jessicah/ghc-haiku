@@ -13,6 +13,7 @@ module GHC.Internal.Event.KQueue
     , available
     ) where
 
+import qualified GHC.Internal.Stack.Types as Rebindable
 import GHC.Internal.Base
 import qualified GHC.Internal.Event.Internal as E
 

@@ -61,6 +61,7 @@ module GHC.Internal.IO.Handle.Internals (
   debugIO, traceIO
  ) where
 
+import qualified GHC.Internal.Stack.Types as Rebindable
 import GHC.Internal.IO
 import GHC.Internal.IO.IOMode
 import GHC.Internal.IO.Encoding as Encoding

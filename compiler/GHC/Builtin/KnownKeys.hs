@@ -163,6 +163,7 @@ knownKeyTable
     , (mkTcOcc "Int16",  int16TyConKey)
     , (mkTcOcc "Int32",  int32TyConKey)
     , (mkTcOcc "Int64",  int64TyConKey)
+    , (mkTcOcc "Word8",  word8TyConKey)
     , (mkTcOcc "Word16", word16TyConKey)
     , (mkTcOcc "Word32", word32TyConKey)
     , (mkTcOcc "Word64", word64TyConKey)

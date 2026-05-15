@@ -32,6 +32,7 @@ module GHC.Internal.Conc.Bound
     ) where
 
 import GHC.Internal.Base
+import qualified GHC.Internal.Stack.Types as Rebindable
 import GHC.Internal.Data.Typeable.Internal as Rebindable
 import GHC.Internal.Num as Rebindable( fromInteger )  -- For known-key names
 

@@ -16,6 +16,7 @@ import GHC.Internal.Types ()
 
 #include <sys/file.h>
 
+import qualified GHC.Internal.Stack.Types as Rebindable
 import GHC.Internal.Base
 import GHC.Internal.Data.Bits
 import GHC.Internal.Data.Function

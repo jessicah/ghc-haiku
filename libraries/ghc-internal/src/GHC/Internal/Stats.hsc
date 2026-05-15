@@ -32,6 +32,7 @@ module GHC.Internal.Stats
     , getRTSStatsEnabled
 ) where
 
+import qualified GHC.Internal.Stack.Types as Rebindable
 import GHC.Internal.Base
 import GHC.Internal.Control.Monad
 import GHC.Internal.Int

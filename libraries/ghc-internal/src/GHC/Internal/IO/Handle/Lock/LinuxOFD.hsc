@@ -20,6 +20,7 @@ import GHC.Internal.Types ()
 #include <unistd.h>
 #include <fcntl.h>
 
+import qualified GHC.Internal.Stack.Types as Rebindable
 import GHC.Internal.Base
 import GHC.Internal.Data.Function
 import GHC.Internal.Data.Functor

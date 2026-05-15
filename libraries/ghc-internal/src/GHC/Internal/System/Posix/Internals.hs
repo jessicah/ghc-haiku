@@ -35,6 +35,7 @@ module GHC.Internal.System.Posix.Internals where
 #include <ghcplatform.h>
 #include "HsBaseConfig.h"
 
+import qualified GHC.Internal.Stack.Types as Rebindable
 import GHC.Internal.Base
 import GHC.Internal.System.Posix.Types
 

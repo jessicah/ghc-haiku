@@ -50,6 +50,7 @@ module GHC.Internal.IO.Handle (
    hGetBuf, hGetBufNonBlocking, hPutBuf, hPutBufNonBlocking
  ) where
 
+import qualified GHC.Internal.Stack.Types as Rebindable
 import GHC.Internal.Base
 import GHC.Internal.IO
 import GHC.Internal.IO.Exception

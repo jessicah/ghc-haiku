@@ -93,6 +93,7 @@ import GHC.Internal.Foreign.C.String
 import GHC.Internal.Foreign.Storable
 import GHC.Internal.Foreign.StablePtr
 
+import qualified GHC.Internal.Stack.Types as Rebindable
 import GHC.Internal.Base
 import {-# SOURCE #-} GHC.Internal.IO.Handle ( hFlush )
 import {-# SOURCE #-} GHC.Internal.IO.StdHandles ( stdout )

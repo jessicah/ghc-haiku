@@ -90,6 +90,7 @@ module GHC.Internal.Foreign.C.Error (
 --
 #include "HsBaseConfig.h"
 
+import qualified GHC.Internal.Stack.Types as Rebindable
 import GHC.Internal.Base
 import GHC.Internal.Foreign.Ptr
 #if defined(javascript_HOST_ARCH)

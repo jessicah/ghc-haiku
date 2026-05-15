@@ -29,6 +29,7 @@ module GHC.Internal.IO.FD (
         stdin, stdout, stderr
     ) where
 
+import qualified GHC.Internal.Stack.Types as Rebindable
 import GHC.Internal.Base
 import GHC.Internal.Bits
 import GHC.Internal.Maybe (Maybe(..))

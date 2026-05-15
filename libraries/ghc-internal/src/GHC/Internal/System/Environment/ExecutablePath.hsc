@@ -22,6 +22,7 @@ module GHC.Internal.System.Environment.ExecutablePath
   ) where
 
 import GHC.Internal.Base
+import qualified GHC.Internal.Stack.Types as Rebindable
 import GHC.Internal.Num as Rebindable( fromInteger )  -- For known-key names
 
 ##if defined(javascript_HOST_ARCH)

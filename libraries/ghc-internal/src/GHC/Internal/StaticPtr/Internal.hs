@@ -20,6 +20,7 @@
 
 module GHC.Internal.StaticPtr.Internal (makeStatic) where
 
+import qualified GHC.Internal.Stack.Types as Rebindable
 import GHC.Internal.Base
 import GHC.Internal.Err (error)
 import GHC.Internal.StaticPtr(StaticPtr)

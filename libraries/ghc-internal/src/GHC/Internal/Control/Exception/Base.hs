@@ -111,6 +111,7 @@ module GHC.Internal.Control.Exception.Base (
         nonTermination, nestedAtomically, noMatchingContinuationPrompt,
   ) where
 
+import qualified GHC.Internal.Stack.Types as Rebindable
 import GHC.Internal.Base
 import GHC.Internal.Types (unpackCStringUtf8#)
 import GHC.Internal.Err (errorWithoutStackTrace)

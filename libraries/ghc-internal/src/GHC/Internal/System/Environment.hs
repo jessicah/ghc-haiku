@@ -30,6 +30,7 @@ module GHC.Internal.System.Environment
       getEnvironment,
   ) where
 
+import qualified GHC.Internal.Stack.Types as Rebindable
 import GHC.Internal.Base
 import GHC.Internal.Data.Maybe (maybe)
 import GHC.Internal.Ptr
