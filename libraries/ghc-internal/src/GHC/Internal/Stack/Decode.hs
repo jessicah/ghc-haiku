@@ -77,6 +77,7 @@ import GHC.Internal.Stack.ConstantsProf ()
 import GHC.Internal.Stack.CloneStack
 import GHC.Internal.InfoProv.Types (InfoProv (..), ipLoc, lookupIPE)
 import GHC.Internal.Enum as Rebindable( enumFrom, enumFromTo ) -- For known-key names
+import qualified GHC.Internal.Stack.Types as Rebindable
 
 {- Note [Decoding the stack]
    ~~~~~~~~~~~~~~~~~~~~~~~~~

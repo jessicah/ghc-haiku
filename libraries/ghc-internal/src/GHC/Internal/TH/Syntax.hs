@@ -63,6 +63,7 @@ import GHC.Internal.Unicode
 import qualified GHC.Internal.Base          as Rebindable hiding( foldr )
 import qualified GHC.Internal.Data.Foldable as Rebindable
 import qualified GHC.Internal.Generics      as Rebindable hiding( prec )
+import qualified GHC.Internal.Stack.Types   as Rebindable
 #endif
 import GHC.Internal.ForeignSrcLang
 import GHC.Internal.LanguageExtensions

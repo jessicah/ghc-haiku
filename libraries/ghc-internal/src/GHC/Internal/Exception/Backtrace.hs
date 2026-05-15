@@ -21,6 +21,7 @@ import qualified GHC.Internal.Stack.Decode as CloneStack
 import qualified GHC.Internal.Stack.CCS as CCS
 import GHC.Internal.Num                    as Rebindable
 import GHC.Internal.Data.Typeable.Internal as Rebindable
+import qualified GHC.Internal.Stack.Types  as Rebindable
 
 -- | How to collect a backtrace when an exception is thrown.
 data BacktraceMechanism

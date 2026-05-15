@@ -113,7 +113,6 @@ module GHC.Internal.Control.Exception.Base (
 
 import qualified GHC.Internal.Stack.Types as Rebindable
 import GHC.Internal.Base
-import GHC.Internal.Types (unpackCStringUtf8#)
 import GHC.Internal.Err (errorWithoutStackTrace)
 import GHC.Internal.Exception
 import GHC.Internal.IO           hiding (bracket, finally, onException)

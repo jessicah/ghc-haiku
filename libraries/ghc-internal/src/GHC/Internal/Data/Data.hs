@@ -154,6 +154,7 @@ import GHC.Internal.Functor.ZipList (ZipList(..))
 import GHC.Internal.Exts (SpecConstrAnnotation(..))
 
 import GHC.Internal.Data.Typeable.Internal as Rebindable
+import qualified GHC.Internal.Stack.Types  as Rebindable
 
 ------------------------------------------------------------------------------
 --

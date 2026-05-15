@@ -54,6 +54,7 @@ import GHC.Internal.TH.Monad
 import GHC.Internal.Control.Exception
 import GHC.Internal.Control.Arrow
 import GHC.Internal.Num as Rebindable( fromInteger )  -- For known-key names
+import qualified GHC.Internal.Stack.Types as Rebindable
 
 -- | Monads having fixed points with a \'knot-tying\' semantics.
 -- Instances of 'MonadFix' should satisfy the following laws:

@@ -49,6 +49,7 @@ import GHC.Internal.Num
 import GHC.Internal.IO.Unsafe
 import qualified GHC.Internal.Types as Kind (Type)
 import qualified GHC.Internal.Data.Typeable.Internal as Rebindable
+import qualified GHC.Internal.Stack.Types as Rebindable
 #endif
 import GHC.Internal.ForeignSrcLang
 import GHC.Internal.LanguageExtensions

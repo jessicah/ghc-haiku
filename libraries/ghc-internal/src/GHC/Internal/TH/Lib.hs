@@ -44,6 +44,7 @@ import qualified GHC.Internal.Types as Kind (Type)
 import GHC.Internal.Num  as Rebindable( fromInteger )  -- For known-key names
 import GHC.Internal.Enum as Rebindable( enumFrom )    -- For known-key names
 import qualified GHC.Internal.Data.Typeable.Internal as Rebindable
+import qualified GHC.Internal.Stack.Types as Rebindable
 #endif
 
 ----------------------------------------------------------
