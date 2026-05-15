@@ -2426,22 +2426,20 @@ type family NotM a where
   NotM (M _) = TypeError ('Text ("rep2_nw must not produce something of overloaded type"))
   NotM _other = (() :: Constraint)
 
--- rep2M :: Name -> [CoreExpr] -> MetaM (Core (M a))
-rep2 :: Name -> [CoreExpr] -> MetaM (Core (M a))
-rep2_nw :: NotM a => Name -> [CoreExpr] -> MetaM (Core a)
-rep2_nwDsM :: NotM a => Name -> [CoreExpr] -> DsM (Core a)
+rep2 :: KnownOcc -> [CoreExpr] -> MetaM (Core (M a))
+rep2_nw :: NotM a => KnownOcc -> [CoreExpr] -> MetaM (Core a)
+rep2_nwDsM :: NotM a => KnownOcc -> [CoreExpr] -> DsM (Core a)
 rep2 = rep2X lift (asks quoteWrapper)
--- rep2M = rep2X lift (asks monadWrapper)
 rep2_nw n xs = lift (rep2_nwDsM n xs)
 rep2_nwDsM = rep2X id (return id)
 
 rep2X :: Monad m => (forall z . DsM z -> m z)
       -> m (CoreExpr -> CoreExpr)
-      -> Name
+      -> KnownOcc
       -> [ CoreExpr ]
       -> m (Core a)
 rep2X lift_dsm get_wrap n xs = do
-  { rep_id <- lift_dsm $ dsLookupGlobalId n
+  { rep_id <- lift_dsm $ dsLookupKnownOccId n
   ; wrap <- get_wrap
   ; return (MkC $ (foldl' App (wrap (Var rep_id)) xs)) }
 

@@ -50,8 +50,6 @@ module GHC.Types.Name (
         mkFCallName,
         mkExternalName, mkWiredInName, mkKnownKeyName,
 
-        mk_known_key_name,   -- Temporary. ToDo: get rid of me #27013
-
         -- ** Manipulating and deconstructing 'Name's
         nameUnique, setNameUnique,
         nameOccName, nameNameSpace, nameModule, nameModule_maybe, extNamePieces,
@@ -277,13 +275,6 @@ type KnownKeyNameMaps = (UniqFM KnownKey Name, OccEnv Name)
 hasKnownKey :: Uniquable a => a -> KnownKey -> Bool
 -- See if a thing has a particular known key
 hasKnownKey = hasKey
-
--- ToDo: get rid of this function when we complete the known-key name transition
---       see #27013
-mk_known_key_name :: NameSpace -> Module -> FastString -> KnownKey -> Name
-{-# INLINE mk_known_key_name #-}
-mk_known_key_name space modu str unique
-  = mkKnownKeyName unique modu (mkOccNameFS space str) noSrcSpan
 
 pprKnownKey :: KnownKey -> SDoc
 -- Show it in both base64 and decimal, for debugging

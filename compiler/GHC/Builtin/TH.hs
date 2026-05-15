@@ -8,37 +8,11 @@ module GHC.Builtin.TH where
 
 import GHC.Prelude ()
 
-import GHC.Unit.Types
-import GHC.Types.Name( Name, KnownOcc, mk_known_key_name )
+import GHC.Types.Name( Name, KnownOcc )
 import GHC.Types.Name.Occurrence
 import GHC.Types.Unique ( Unique )
 import GHC.Builtin.Uniques
 import GHC.Data.FastString
-
-import Language.Haskell.Syntax.Module.Name
-
-thSyn, thMonad, thLib, qqLib, liftLib :: Module
-thSyn = mkTHModule (fsLit "GHC.Internal.TH.Syntax")
-thMonad = mkTHModule (fsLit "GHC.Internal.TH.Monad")
-thLib = mkTHModule (fsLit "GHC.Internal.TH.Lib")
-qqLib = mkTHModule (fsLit "GHC.Internal.TH.Monad")
-liftLib = mkTHModule (fsLit "GHC.Internal.TH.Lift")
-
-
-mkTHModule :: FastString -> Module
-mkTHModule m = mkModule ghcInternalUnit (mkModuleNameFS m)
-
-libFun, thFun, thCon, thMonadFun :: FastString -> Unique -> Name
-libFun = mk_known_key_name varName  thLib
-thFun  = mk_known_key_name varName  thSyn
-thCon  = mk_known_key_name dataName thSyn
-thMonadFun = mk_known_key_name varName thMonad
-
-thMonadFld :: FastString -> FastString -> Unique -> Name
-thMonadFld con = mk_known_key_name (fieldName con) thSyn
-
-qqFld :: FastString -> Unique -> Name
-qqFld = mk_known_key_name (fieldName (fsLit "QuasiQuoter")) qqLib
 
 -------------------- TH.Syntax -----------------------
 quoteClassOcc :: KnownOcc
@@ -68,18 +42,18 @@ quasiQuoterTyConOcc   = mkTcOcc "QuasiQuoter"
 sequenceQOcc :: KnownOcc
 sequenceQOcc = mkVarOcc "sequenceQ"
 
-newNameName, mkNameG_vName, mkNameG_fldName, mkNameG_dName, mkNameG_tcName,
-  mkNameLName, mkNameSName, unTypeCodeName, mkModNameName, mkNameQName :: Name
-newNameName    = thMonadFun (fsLit "newName")   newNameIdKey
-mkNameG_vName  = thFun (fsLit "mkNameG_v")  mkNameG_vIdKey
-mkNameG_dName  = thFun (fsLit "mkNameG_d")  mkNameG_dIdKey
-mkNameG_tcName = thFun (fsLit "mkNameG_tc") mkNameG_tcIdKey
-mkNameG_fldName= thFun (fsLit "mkNameG_fld") mkNameG_fldIdKey
-mkNameLName    = thFun (fsLit "mkNameL")    mkNameLIdKey
-mkNameQName    = thFun (fsLit "mkNameQ")    mkNameQIdKey
-mkNameSName    = thFun (fsLit "mkNameS")    mkNameSIdKey
-mkModNameName  = thFun (fsLit "mkModName")  mkModNameIdKey
-unTypeCodeName = thMonadFun (fsLit "unTypeCode") unTypeCodeIdKey
+newNameOcc, mkNameG_vOcc, mkNameG_fldOcc, mkNameG_dOcc, mkNameG_tcOcc,
+  mkNameLOcc, mkNameSOcc, unTypeCodeOcc, mkModNameOcc, mkNameQOcc :: KnownOcc
+newNameOcc    = mkVarOcc "newName"
+mkNameG_vOcc  = mkVarOcc "mkNameG_v"
+mkNameG_dOcc  = mkVarOcc "mkNameG_d"
+mkNameG_tcOcc = mkVarOcc "mkNameG_tc"
+mkNameG_fldOcc= mkVarOcc "mkNameG_fld"
+mkNameLOcc    = mkVarOcc "mkNameL"
+mkNameQOcc    = mkVarOcc "mkNameQ"
+mkNameSOcc    = mkVarOcc "mkNameS"
+mkModNameOcc  = mkVarOcc "mkModName"
+unTypeCodeOcc = mkVarOcc "unTypeCode"
 
 liftIdOcc, unsafeCodeCoerceOcc :: KnownOcc
 liftIdOcc           = mkVarOcc "lift"
@@ -255,50 +229,51 @@ patSynSigDOcc                   = mkVarOcc "patSynSigD"
 implicitParamBindDOcc           = mkVarOcc "implicitParamBindD"
 
 -- type Ctxt = ...
-cxtName :: Name
-cxtName = libFun (fsLit "cxt") cxtIdKey
+cxtName :: KnownOcc
+cxtName = mkVarOcc "cxt" -- TODO: WHERE IS THIS; AND DO I NEED TO EXPORT IT FROM GHC.Essentials??
+                         -- Look at the knownOccs below up until BangTypeName too.
 
 -- data SourceUnpackedness = ...
-noSourceUnpackednessName, sourceNoUnpackName, sourceUnpackName :: Name
-noSourceUnpackednessName = libFun (fsLit "noSourceUnpackedness") noSourceUnpackednessKey
-sourceNoUnpackName       = libFun (fsLit "sourceNoUnpack")       sourceNoUnpackKey
-sourceUnpackName         = libFun (fsLit "sourceUnpack")         sourceUnpackKey
+noSourceUnpackednessOcc, sourceNoUnpackOcc, sourceUnpackOcc :: KnownOcc
+noSourceUnpackednessOcc = mkVarOcc "noSourceUnpackedness"
+sourceNoUnpackOcc       = mkVarOcc "sourceNoUnpack"
+sourceUnpackOcc         = mkVarOcc "sourceUnpack"
 
 -- data SourceStrictness = ...
-noSourceStrictnessName, sourceLazyName, sourceStrictName :: Name
-noSourceStrictnessName = libFun (fsLit "noSourceStrictness") noSourceStrictnessKey
-sourceLazyName         = libFun (fsLit "sourceLazy")         sourceLazyKey
-sourceStrictName       = libFun (fsLit "sourceStrict")       sourceStrictKey
+noSourceStrictnessOcc, sourceLazyOcc, sourceStrictOcc :: KnownOcc
+noSourceStrictnessOcc = mkVarOcc "noSourceStrictness"
+sourceLazyOcc         = mkVarOcc "sourceLazy"
+sourceStrictOcc       = mkVarOcc "sourceStrict"
 
 -- data Con = ...
-normalCName, recCName, infixCName, forallCName, gadtCName, recGadtCName :: Name
-normalCName  = libFun (fsLit "normalC" ) normalCIdKey
-recCName     = libFun (fsLit "recC"    ) recCIdKey
-infixCName   = libFun (fsLit "infixC"  ) infixCIdKey
-forallCName  = libFun (fsLit "forallC" ) forallCIdKey
-gadtCName    = libFun (fsLit "gadtC"   ) gadtCIdKey
-recGadtCName = libFun (fsLit "recGadtC") recGadtCIdKey
+normalCOcc, recCOcc, infixCOcc, forallCOcc, gadtCOcc, recGadtCOcc :: KnownOcc
+normalCOcc  = mkVarOcc "normalC"
+recCOcc     = mkVarOcc "recC"
+infixCOcc   = mkVarOcc "infixC"
+forallCOcc  = mkVarOcc "forallC"
+gadtCOcc    = mkVarOcc "gadtC"
+recGadtCOcc = mkVarOcc "recGadtC"
 
 -- data Bang = ...
-bangName :: Name
-bangName = libFun (fsLit "bang") bangIdKey
+bangName :: KnownOcc
+bangName = mkVarOcc "bang"
 
 -- type BangType = ...
-bangTypeName :: Name
+bangTypeName :: KnownOcc
 bangTypeName = libFun (fsLit "bangType") bangTKey
 
 -- type VarBangType = ...
-varBangTypeName :: Name
+varBangTypeName :: KnownOcc
 varBangTypeName = libFun (fsLit "varBangType") varBangTKey
 
 -- data PatSynDir = ...
-unidirPatSynName, implBidirPatSynName, explBidirPatSynName :: Name
+unidirPatSynName, implBidirPatSynName, explBidirPatSynName :: KnownOcc
 unidirPatSynName    = libFun (fsLit "unidir")    unidirPatSynIdKey
 implBidirPatSynName = libFun (fsLit "implBidir") implBidirPatSynIdKey
 explBidirPatSynName = libFun (fsLit "explBidir") explBidirPatSynIdKey
 
 -- data PatSynArgs = ...
-prefixPatSynName, infixPatSynName, recordPatSynName :: Name
+prefixPatSynName, infixPatSynName, recordPatSynName :: KnownOcc
 prefixPatSynName = libFun (fsLit "prefixPatSyn") prefixPatSynIdKey
 infixPatSynName  = libFun (fsLit "infixPatSyn")  infixPatSynIdKey
 recordPatSynName = libFun (fsLit "recordPatSyn") recordPatSynIdKey
@@ -308,7 +283,7 @@ forallTName, forallVisTName, varTName, conTName, infixTName, tupleTName,
     unboxedTupleTName, unboxedSumTName, arrowTName, mulArrowTName, listTName,
     appTName, appKindTName, sigTName, equalityTName, litTName, promotedTName,
     promotedTupleTName, promotedNilTName, promotedConsTName,
-    wildCardTName, implicitParamTName :: Name
+    wildCardTName, implicitParamTName :: KnownOcc
 forallTName         = libFun (fsLit "forallT")        forallTIdKey
 forallVisTName      = libFun (fsLit "forallVisT")     forallVisTIdKey
 varTName            = libFun (fsLit "varT")           varTIdKey
@@ -333,58 +308,58 @@ infixTName          = libFun (fsLit "infixT")         infixTIdKey
 implicitParamTName  = libFun (fsLit "implicitParamT") implicitParamTIdKey
 
 -- data TyLit = ...
-numTyLitName, strTyLitName, charTyLitName :: Name
+numTyLitName, strTyLitName, charTyLitName :: KnownOcc
 numTyLitName = libFun (fsLit "numTyLit") numTyLitIdKey
 strTyLitName = libFun (fsLit "strTyLit") strTyLitIdKey
 charTyLitName = libFun (fsLit "charTyLit") charTyLitIdKey
 
 -- data TyVarBndr = ...
-plainTVName, kindedTVName :: Name
+plainTVName, kindedTVName :: KnownOcc
 plainTVName  = libFun (fsLit "plainTV")  plainTVIdKey
 kindedTVName = libFun (fsLit "kindedTV") kindedTVIdKey
 
-plainInvisTVName, kindedInvisTVName :: Name
+plainInvisTVName, kindedInvisTVName :: KnownOcc
 plainInvisTVName  = libFun (fsLit "plainInvisTV")  plainInvisTVIdKey
 kindedInvisTVName = libFun (fsLit "kindedInvisTV") kindedInvisTVIdKey
 
-plainBndrTVName, kindedBndrTVName :: Name
+plainBndrTVName, kindedBndrTVName :: KnownOcc
 plainBndrTVName  = libFun (fsLit "plainBndrTV")  plainBndrTVIdKey
 kindedBndrTVName = libFun (fsLit "kindedBndrTV") kindedBndrTVIdKey
 
 -- data Specificity = ...
-specifiedSpecName, inferredSpecName :: Name
+specifiedSpecName, inferredSpecName :: KnownOcc
 specifiedSpecName = libFun (fsLit "specifiedSpec") specifiedSpecKey
 inferredSpecName  = libFun (fsLit "inferredSpec")  inferredSpecKey
 
 -- data BndrVis = ...
-bndrReqName, bndrInvisName :: Name
+bndrReqName, bndrInvisName :: KnownOcc
 bndrReqName   = libFun (fsLit "bndrReq")   bndrReqKey
 bndrInvisName = libFun (fsLit "bndrInvis") bndrInvisKey
 
 -- data Role = ...
-nominalRName, representationalRName, phantomRName, inferRName :: Name
+nominalRName, representationalRName, phantomRName, inferRName :: KnownOcc
 nominalRName          = libFun (fsLit "nominalR")          nominalRIdKey
 representationalRName = libFun (fsLit "representationalR") representationalRIdKey
 phantomRName          = libFun (fsLit "phantomR")          phantomRIdKey
 inferRName            = libFun (fsLit "inferR")            inferRIdKey
 
 -- data Kind = ...
-starKName, constraintKName :: Name
+starKName, constraintKName :: KnownOcc
 starKName       = libFun (fsLit "starK")        starKIdKey
 constraintKName = libFun (fsLit "constraintK")  constraintKIdKey
 
 -- data FamilyResultSig = ...
-noSigName, kindSigName, tyVarSigName :: Name
+noSigName, kindSigName, tyVarSigName :: KnownOcc
 noSigName    = libFun (fsLit "noSig")    noSigIdKey
 kindSigName  = libFun (fsLit "kindSig")  kindSigIdKey
 tyVarSigName = libFun (fsLit "tyVarSig") tyVarSigIdKey
 
 -- data InjectivityAnn = ...
-injectivityAnnName :: Name
+injectivityAnnName :: KnownOcc
 injectivityAnnName = libFun (fsLit "injectivityAnn") injectivityAnnIdKey
 
 -- data Callconv = ...
-cCallName, stdCallName, cApiCallName, primCallName, javaScriptCallName :: Name
+cCallName, stdCallName, cApiCallName, primCallName, javaScriptCallName :: KnownOcc
 cCallName = libFun (fsLit "cCall") cCallIdKey
 stdCallName = libFun (fsLit "stdCall") stdCallIdKey
 cApiCallName = libFun (fsLit "cApi") cApiCallIdKey
@@ -392,37 +367,37 @@ primCallName = libFun (fsLit "prim") primCallIdKey
 javaScriptCallName = libFun (fsLit "javaScript") javaScriptCallIdKey
 
 -- data Safety = ...
-unsafeName, safeName, interruptibleName :: Name
+unsafeName, safeName, interruptibleName :: KnownOcc
 unsafeName     = libFun (fsLit "unsafe") unsafeIdKey
 safeName       = libFun (fsLit "safe") safeIdKey
 interruptibleName = libFun (fsLit "interruptible") interruptibleIdKey
 
 -- data RuleBndr = ...
-ruleVarName, typedRuleVarName :: Name
+ruleVarName, typedRuleVarName :: KnownOcc
 ruleVarName      = libFun (fsLit ("ruleVar"))      ruleVarIdKey
 typedRuleVarName = libFun (fsLit ("typedRuleVar")) typedRuleVarIdKey
 
 -- data FunDep = ...
-funDepName :: Name
+funDepName :: KnownOcc
 funDepName     = libFun (fsLit "funDep") funDepIdKey
 
 -- data TySynEqn = ...
-tySynEqnName :: Name
+tySynEqnName :: KnownOcc
 tySynEqnName = libFun (fsLit "tySynEqn") tySynEqnIdKey
 
 -- data AnnTarget = ...
-valueAnnotationName, typeAnnotationName, moduleAnnotationName :: Name
+valueAnnotationName, typeAnnotationName, moduleAnnotationName :: KnownOcc
 valueAnnotationName  = libFun (fsLit "valueAnnotation")  valueAnnotationIdKey
 typeAnnotationName   = libFun (fsLit "typeAnnotation")   typeAnnotationIdKey
 moduleAnnotationName = libFun (fsLit "moduleAnnotation") moduleAnnotationIdKey
 
 -- type DerivClause = ...
-derivClauseName :: Name
+derivClauseName :: KnownOcc
 derivClauseName = libFun (fsLit "derivClause") derivClauseIdKey
 
 -- data DerivStrategy = ...
 stockStrategyName, anyclassStrategyName, newtypeStrategyName,
-  viaStrategyName :: Name
+  viaStrategyName :: KnownOcc
 stockStrategyName    = libFun (fsLit "stockStrategy")    stockStrategyIdKey
 anyclassStrategyName = libFun (fsLit "anyclassStrategy") anyclassStrategyIdKey
 newtypeStrategyName  = libFun (fsLit "newtypeStrategy")  newtypeStrategyIdKey
@@ -457,25 +432,25 @@ tyVarBndrVisTyConOcc  = mkTcOcc "TyVarBndrVis"
 derivStrategyTyConOcc = mkTcOcc "DerivStrategy"
 
 -- quasiquoting
-quoteExpName, quotePatName, quoteDecName, quoteTypeName :: Name
+quoteExpName, quotePatName, quoteDecName, quoteTypeName :: KnownOcc
 quoteExpName  = qqFld (fsLit "quoteExp")  quoteExpKey
 quotePatName  = qqFld (fsLit "quotePat")  quotePatKey
 quoteDecName  = qqFld (fsLit "quoteDec")  quoteDecKey
 quoteTypeName = qqFld (fsLit "quoteType") quoteTypeKey
 
 -- data Inline = ...
-noInlineDataConName, inlineDataConName, inlinableDataConName :: Name
+noInlineDataConName, inlineDataConName, inlinableDataConName :: KnownOcc
 noInlineDataConName  = thCon (fsLit "NoInline")  noInlineDataConKey
 inlineDataConName    = thCon (fsLit "Inline")    inlineDataConKey
 inlinableDataConName = thCon (fsLit "Inlinable") inlinableDataConKey
 
 -- data RuleMatch = ...
-conLikeDataConName, funLikeDataConName :: Name
+conLikeDataConName, funLikeDataConName :: KnownOcc
 conLikeDataConName = thCon (fsLit "ConLike") conLikeDataConKey
 funLikeDataConName = thCon (fsLit "FunLike") funLikeDataConKey
 
 -- data Phases = ...
-allPhasesDataConName, fromPhaseDataConName, beforePhaseDataConName :: Name
+allPhasesDataConName, fromPhaseDataConName, beforePhaseDataConName :: KnownOcc
 allPhasesDataConName   = thCon (fsLit "AllPhases")   allPhasesDataConKey
 fromPhaseDataConName   = thCon (fsLit "FromPhase")   fromPhaseDataConKey
 beforePhaseDataConName = thCon (fsLit "BeforePhase") beforePhaseDataConKey
@@ -484,7 +459,7 @@ beforePhaseDataConName = thCon (fsLit "BeforePhase") beforePhaseDataConKey
 overlappableDataConName,
   overlappingDataConName,
   overlapsDataConName,
-  incoherentDataConName :: Name
+  incoherentDataConName :: KnownOcc
 overlappableDataConName = thCon (fsLit "Overlappable") overlappableDataConKey
 overlappingDataConName  = thCon (fsLit "Overlapping")  overlappingDataConKey
 overlapsDataConName     = thCon (fsLit "Overlaps")     overlapsDataConKey
@@ -493,7 +468,7 @@ incoherentDataConName   = thCon (fsLit "Incoherent")   incoherentDataConKey
 -- data NamespaceSpecifier = ...
 noNamespaceSpecifierDataConName,
   typeNamespaceSpecifierDataConName,
-  dataNamespaceSpecifierDataConName :: Name
+  dataNamespaceSpecifierDataConName :: KnownOcc
 noNamespaceSpecifierDataConName =
   thCon (fsLit "NoNamespaceSpecifier") noNamespaceSpecifierDataConKey
 typeNamespaceSpecifierDataConName =
@@ -574,50 +549,6 @@ dataNamespaceSpecifierDataConKey = mkPreludeDataConUnique 215
 
 -- IdUniques available: 200-499
 -- If you want to change this, make sure you check in GHC.Builtin.KnownKeys
-
-newNameIdKey, mkNameG_vIdKey, mkNameG_fldIdKey, mkNameG_dIdKey,
-  mkNameG_tcIdKey, mkNameLIdKey, mkNameSIdKey, unTypeCodeIdKey,
-  mkModNameIdKey, mkNameQIdKey :: Unique
-newNameIdKey         = mkPreludeMiscIdUnique 204
-mkNameG_vIdKey       = mkPreludeMiscIdUnique 206
-mkNameG_dIdKey       = mkPreludeMiscIdUnique 207
-mkNameG_tcIdKey      = mkPreludeMiscIdUnique 208
-mkNameLIdKey         = mkPreludeMiscIdUnique 209
-mkNameSIdKey         = mkPreludeMiscIdUnique 210
-unTypeCodeIdKey      = mkPreludeMiscIdUnique 212
-mkModNameIdKey       = mkPreludeMiscIdUnique 215
-mkNameQIdKey         = mkPreludeMiscIdUnique 217
-mkNameG_fldIdKey     = mkPreludeMiscIdUnique 218
-
--- type Cxt = ...
-cxtIdKey :: Unique
-cxtIdKey = mkPreludeMiscIdUnique 361
-
--- data SourceUnpackedness = ...
-noSourceUnpackednessKey, sourceNoUnpackKey, sourceUnpackKey :: Unique
-noSourceUnpackednessKey = mkPreludeMiscIdUnique 362
-sourceNoUnpackKey       = mkPreludeMiscIdUnique 363
-sourceUnpackKey         = mkPreludeMiscIdUnique 364
-
--- data SourceStrictness = ...
-noSourceStrictnessKey, sourceLazyKey, sourceStrictKey :: Unique
-noSourceStrictnessKey   = mkPreludeMiscIdUnique 365
-sourceLazyKey           = mkPreludeMiscIdUnique 366
-sourceStrictKey         = mkPreludeMiscIdUnique 367
-
--- data Con = ...
-normalCIdKey, recCIdKey, infixCIdKey, forallCIdKey, gadtCIdKey,
-  recGadtCIdKey :: Unique
-normalCIdKey      = mkPreludeMiscIdUnique 368
-recCIdKey         = mkPreludeMiscIdUnique 369
-infixCIdKey       = mkPreludeMiscIdUnique 370
-forallCIdKey      = mkPreludeMiscIdUnique 371
-gadtCIdKey        = mkPreludeMiscIdUnique 372
-recGadtCIdKey     = mkPreludeMiscIdUnique 373
-
--- data Bang = ...
-bangIdKey :: Unique
-bangIdKey         = mkPreludeMiscIdUnique 374
 
 -- type BangType = ...
 bangTKey :: Unique
