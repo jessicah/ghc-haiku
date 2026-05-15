@@ -69,7 +69,6 @@ import GHC.Internal.Int (Int64)
 #endif
 
 #if !defined(mingw32_HOST_OS)
-import GHC.Internal.Types (cstringLength#)
 import {-# SOURCE #-} GHC.Internal.IO.Encoding (getFileSystemEncoding)
 import GHC.Internal.Foreign.Marshal.Utils
 import GHC.Internal.Foreign.Storable

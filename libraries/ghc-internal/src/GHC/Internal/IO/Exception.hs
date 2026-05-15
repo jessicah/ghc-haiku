@@ -53,7 +53,6 @@ module GHC.Internal.IO.Exception (
 
 import qualified GHC.Internal.Stack.Types as Rebindable
 import GHC.Internal.Base
-import GHC.Internal.Types ( unpackCStringUtf8# )
 import GHC.Internal.List
 import GHC.Internal.Maybe ( Maybe(..) )
 import GHC.Internal.IO

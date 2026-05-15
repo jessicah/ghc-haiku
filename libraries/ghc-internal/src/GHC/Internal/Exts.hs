@@ -59,7 +59,7 @@ module GHC.Internal.Exts
         -- ** Pointer types
         Ptr(..), FunPtr(..),
 
-        -- ** Other primitive types
+        -- ** Other primitive types and strings
         module GHC.Internal.Types,
 
         -- ** Legacy interface for arrays of arrays
@@ -115,14 +115,6 @@ module GHC.Internal.Exts
         -- * Strings
         -- ** Overloaded string literals
         IsString(..),
-
-        -- ** CString
-        unpackCString#,
-        unpackAppendCString#,
-        unpackFoldrCString#,
-        unpackCStringUtf8#,
-        unpackNBytes#,
-        cstringLength#,
 
         -- * Debugging
         -- ** Breakpoints
@@ -186,14 +178,6 @@ import GHC.Internal.Prim.PtrEq (
     samePromptTag#,
   )
 
-import GHC.Internal.Types (
-    unpackCString#,
-    unpackAppendCString#,
-    unpackFoldrCString#,
-    unpackCStringUtf8#,
-    unpackNBytes#,
-    cstringLength#,
-  )
 import GHC.Internal.Magic.Dict (WithDict(..))
 import GHC.Internal.Types
   hiding ( IO   -- Exported from "GHC.IO"
