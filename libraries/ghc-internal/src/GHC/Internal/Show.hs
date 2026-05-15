@@ -54,7 +54,6 @@ module GHC.Internal.Show
         where
 
 import GHC.Internal.Base
-import GHC.Internal.Types (unpackCString#, unpackCStringUtf8#)
 import GHC.Internal.Err (errorWithoutStackTrace)
 import GHC.Internal.List ((!!), foldr1, break)
 import GHC.Internal.Maybe (Maybe(..))
