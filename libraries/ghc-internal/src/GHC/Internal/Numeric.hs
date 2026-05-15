@@ -77,6 +77,7 @@ import qualified GHC.Internal.Text.Read.Lex as L
 import GHC.Internal.Base as Rebindable( (>>=) )                -- For known-key names
 import GHC.Internal.Control.Monad.Fail as Rebindable( fail )   -- For known-key names
 import qualified GHC.Internal.Read as Rebindable
+import qualified GHC.Internal.Stack.Types as Rebindable
 
 -- $setup
 -- >>> import Prelude

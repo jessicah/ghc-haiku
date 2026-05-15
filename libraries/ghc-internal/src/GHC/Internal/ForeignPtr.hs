@@ -70,6 +70,7 @@ import GHC.Internal.STRef        ( STRef(..) )
 import GHC.Internal.Ptr          ( Ptr(..), FunPtr(..) )
 import GHC.Internal.Unsafe.Coerce    ( unsafeCoerce )
 import GHC.Internal.Num as Rebindable( fromInteger )  -- For known-key names
+import qualified GHC.Internal.Stack.Types as Rebindable
 
 -- |The type 'ForeignPtr' represents references to objects that are
 -- maintained in a foreign language, i.e., that are not part of the

@@ -88,6 +88,7 @@ import GHC.Internal.Maybe (Maybe(..))
 import GHC.Internal.Num
 import GHC.Internal.Read
 import GHC.Internal.Show
+import GHC.Internal.Stack.Types as Rebindable
 import GHC.Internal.Control.Monad.Fail (MonadFail)
 import GHC.Internal.Data.Semigroup.Internal
 

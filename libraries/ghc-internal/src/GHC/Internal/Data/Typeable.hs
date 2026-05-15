@@ -113,6 +113,7 @@ import GHC.Internal.Show
 import GHC.Internal.Data.Typeable.Internal( Typeable )
 
 import qualified GHC.Internal.Data.Typeable.Internal as Rebindable
+import qualified GHC.Internal.Stack.Types as Rebindable
 
 
 -- | A quantified type representation.

@@ -223,6 +223,7 @@ import GHC.Internal.Data.Tuple       ( fst, snd )
 import GHC.Internal.Num
 import GHC.Internal.Real
 import GHC.Internal.List
+import GHC.Internal.Stack.Types as Rebindable
 
 infix 5 \\ -- comment to fool cpp: https://downloads.haskell.org/~ghc/latest/docs/html/users_guide/phases.html#cpp-and-string-gaps
 

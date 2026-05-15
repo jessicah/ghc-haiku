@@ -91,7 +91,6 @@ module GHC.Internal.Data.Typeable.Internal (
   ) where
 
 import GHC.Internal.Base
-import GHC.Internal.Types ( unpackCStringUtf8# )
 import qualified GHC.Internal.Arr as A
 import GHC.Internal.Data.Either (Either (..))
 import GHC.Internal.Data.Type.Equality
@@ -118,6 +117,7 @@ import {-# SOURCE #-} GHC.Internal.Fingerprint
 -- import {-# SOURCE #-} GHC.Internal.Debug.Trace (trace)
 
 import qualified GHC.Internal.Num as Rebindable( fromInteger )  -- For known-key names
+import qualified GHC.Internal.Stack.Types as Rebindable
 
 #include "MachDeps.h"
 
@@ -175,10 +175,6 @@ rnfKindRep KindRepType           = ()
 rnfKindRep KindRepConstraint     = ()
 rnfKindRep (KindRepTypeLitS _ _) = ()
 rnfKindRep (KindRepTypeLitD _ t) = rnfString t
-
-rnfRuntimeRep :: RuntimeRep -> ()
-rnfRuntimeRep (VecRep !_ !_) = ()
-rnfRuntimeRep !_             = ()
 
 rnfList :: (a -> ()) -> [a] -> ()
 rnfList _     []     = ()
@@ -731,69 +727,6 @@ instantiateKindRep vars = go
 unsafeCoerceRep :: SomeTypeRep -> TypeRep a
 unsafeCoerceRep (SomeTypeRep r) = unsafeCoerce r
 
-unkindedTypeRep :: SomeKindedTypeRep k -> SomeTypeRep
-unkindedTypeRep (SomeKindedTypeRep x) = SomeTypeRep x
-
-data SomeKindedTypeRep k where
-    SomeKindedTypeRep :: forall k (a :: k). TypeRep a
-                      %1 -> SomeKindedTypeRep k
-
-kApp :: SomeKindedTypeRep (k -> k')
-     -> SomeKindedTypeRep k
-     -> SomeKindedTypeRep k'
-kApp (SomeKindedTypeRep f) (SomeKindedTypeRep a) =
-    SomeKindedTypeRep (mkTrApp f a)
-
-kindedTypeRep :: forall k (a :: k). Typeable a => SomeKindedTypeRep k
-kindedTypeRep = SomeKindedTypeRep (typeRep @a)
-
-buildList :: forall k. Typeable k
-          => [SomeKindedTypeRep k]
-          -> SomeKindedTypeRep [k]
-buildList = foldr cons nil
-  where
-    nil = kindedTypeRep @[k] @'[]
-    cons x rest = SomeKindedTypeRep (typeRep @'(:)) `kApp` x `kApp` rest
-
-levityTypeRep :: Levity -> SomeKindedTypeRep Levity
-levityTypeRep c =
-    case c of
-      Lifted   -> rep @'Lifted
-      Unlifted -> rep @'Unlifted
-  where
-    rep :: forall (a :: Levity). Typeable a => SomeKindedTypeRep Levity
-    rep = kindedTypeRep @Levity @a
-
-vecCountTypeRep :: VecCount -> SomeKindedTypeRep VecCount
-vecCountTypeRep c =
-    case c of
-      Vec2  -> rep @'Vec2
-      Vec4  -> rep @'Vec4
-      Vec8  -> rep @'Vec8
-      Vec16 -> rep @'Vec16
-      Vec32 -> rep @'Vec32
-      Vec64 -> rep @'Vec64
-  where
-    rep :: forall (a :: VecCount). Typeable a => SomeKindedTypeRep VecCount
-    rep = kindedTypeRep @VecCount @a
-
-vecElemTypeRep :: VecElem -> SomeKindedTypeRep VecElem
-vecElemTypeRep e =
-    case e of
-      Int8ElemRep     -> rep @'Int8ElemRep
-      Int16ElemRep    -> rep @'Int16ElemRep
-      Int32ElemRep    -> rep @'Int32ElemRep
-      Int64ElemRep    -> rep @'Int64ElemRep
-      Word8ElemRep    -> rep @'Word8ElemRep
-      Word16ElemRep   -> rep @'Word16ElemRep
-      Word32ElemRep   -> rep @'Word32ElemRep
-      Word64ElemRep   -> rep @'Word64ElemRep
-      FloatElemRep    -> rep @'FloatElemRep
-      DoubleElemRep   -> rep @'DoubleElemRep
-  where
-    rep :: forall (a :: VecElem). Typeable a => SomeKindedTypeRep VecElem
-    rep = kindedTypeRep @VecElem @a
-
 bareArrow :: forall (m :: Multiplicity) (r1 :: RuntimeRep) (r2 :: RuntimeRep)
                     (a :: TYPE r1) (b :: TYPE r2). ()
           => TypeRep (FUN m a b)
@@ -929,14 +862,8 @@ splitApps = go []
     go _ TrType
       = errorWithoutStackTrace "Data.Typeable.Internal.splitApps: Impossible 2"
 
-tyConRuntimeRep :: TyCon
-tyConRuntimeRep = typeRepTyCon (typeRep @RuntimeRep)
-
 tyConTYPE :: TyCon
 tyConTYPE = typeRepTyCon (typeRep @TYPE)
-
-tyConLevity :: TyCon
-tyConLevity = typeRepTyCon (typeRep @Levity)
 
 tyCon'Lifted :: TyCon
 tyCon'Lifted = typeRepTyCon (typeRep @'Lifted)

@@ -83,6 +83,7 @@ import GHC.Internal.Word
 import GHC.Internal.List (filter)
 import GHC.Internal.Tuple (Solo (..))
 import GHC.Internal.ByteOrder
+import GHC.Internal.Stack.Types as Rebindable
 
 import GHC.Internal.Control.Monad.Fail as Rebindable( fail )   -- For known-key names
 import GHC.Internal.Base as Rebindable( eqString )             -- For known-key names

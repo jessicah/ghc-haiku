@@ -72,6 +72,7 @@ import GHC.Internal.Err ( errorWithoutStackTrace )
 import GHC.Internal.Prim ( coerce, seq )
 import GHC.Internal.Tuple (Solo (..))
 import GHC.Internal.Num  ( Num(..) )
+import qualified GHC.Internal.Stack.Types as Rebindable
 
 -- $setup
 -- >>> :set -XDeriveFoldable
