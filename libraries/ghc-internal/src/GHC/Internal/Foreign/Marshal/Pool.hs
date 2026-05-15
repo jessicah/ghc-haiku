@@ -46,6 +46,7 @@ module GHC.Internal.Foreign.Marshal.Pool (
    pooledNewArray0
 ) where
 
+import qualified GHC.Internal.Stack.Types as Rebindable
 import GHC.Internal.Base
 import GHC.Internal.Err               ( undefined )
 import GHC.Internal.Exception         ( throw )

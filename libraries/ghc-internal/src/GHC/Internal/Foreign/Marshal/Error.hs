@@ -28,6 +28,7 @@ module GHC.Internal.Foreign.Marshal.Error (
   void
 ) where
 
+import qualified GHC.Internal.Stack.Types as Rebindable
 import GHC.Internal.Base
 import GHC.Internal.Foreign.Ptr
 import GHC.Internal.Num

@@ -19,6 +19,7 @@ module GHC.Internal.Fingerprint (
         fingerprintBufferedStream
    ) where
 
+import qualified GHC.Internal.Stack.Types as Rebindable
 import GHC.Internal.Base
 import GHC.Internal.Err (undefined)
 import GHC.Internal.IO

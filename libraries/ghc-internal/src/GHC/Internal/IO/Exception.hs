@@ -51,6 +51,7 @@ module GHC.Internal.IO.Exception (
   untangle,
  ) where
 
+import qualified GHC.Internal.Stack.Types as Rebindable
 import GHC.Internal.Base
 import GHC.Internal.Types ( unpackCStringUtf8# )
 import GHC.Internal.List

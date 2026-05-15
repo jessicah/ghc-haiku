@@ -211,7 +211,7 @@ knownKeyTable
     -- Static pointers
     , (mkVarOcc "makeStatic",     makeStaticKey)
     , (mkDataOcc "StaticPtr",     staticPtrDataConKey)
-    , (mkDataOcc "StaticPtrInfo", staticPtrDataConKey)
+    , (mkDataOcc "StaticPtrInfo", staticPtrInfoDataConKey)
 
     -- Stable pointers
     , (mkTcOcc "StablePtr", stablePtrTyConKey)

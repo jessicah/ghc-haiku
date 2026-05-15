@@ -25,6 +25,7 @@ module GHC.Internal.IO.Encoding.Failure (
     recoverDecode#, recoverEncode#,
   ) where
 
+import qualified GHC.Internal.Stack.Types as Rebindable
 import GHC.Internal.Base
 import GHC.Internal.IO.Buffer
 import GHC.Internal.IO.Exception

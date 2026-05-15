@@ -39,6 +39,7 @@ module GHC.Internal.Foreign.C.String.Encoding (
     charIsRepresentable,
   ) where
 
+import qualified GHC.Internal.Stack.Types as Rebindable
 import GHC.Internal.Base
 import GHC.Internal.Foreign.Marshal.Array
 import GHC.Internal.Foreign.C.Types

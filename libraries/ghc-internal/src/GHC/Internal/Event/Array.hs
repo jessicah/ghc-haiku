@@ -25,6 +25,7 @@ module GHC.Internal.Event.Array
     , useAsPtr
     ) where
 
+import qualified GHC.Internal.Stack.Types as Rebindable
 import GHC.Internal.Base hiding( empty )
 import GHC.Internal.Data.Bits ((.|.), shiftR)
 import GHC.Internal.Data.IORef (IORef, atomicModifyIORef', newIORef, readIORef, writeIORef)
