@@ -15,6 +15,7 @@ https://github.com/ghc-proposals/ghc-proposals/blob/master/proposals/0570-string
 -}
 module Data.String.Interpolate.Experimental (
   SimpleStringInterpolator,
+  StringInterpolator (..),
   interpolateString,
   Interpolate (..),
 ) where
