@@ -834,7 +834,7 @@ tcUntypedSplice (QuoteWrapper _ m_var) splice_name (HsQuasiQuote (HsQuasiQuoteEx
    res_co <- unifyInvisibleType InvisibleKind splice_ty quote_ty
 
    -- 3. Lookup the relevant field selector from QuasiQuoter
-   sel <- tcLookupId qq_sel_name
+   sel <- tcLookupKnownOccId qq_sel_name
 
    -- 4. Apply the selector to the quasi-quoter
    let expr' = mkLHsWrapCo res_co $
@@ -877,7 +877,7 @@ tcPendingSpliceTyped q@(QuoteWrapper _ m_var) splice_name (HsTypedSpliceExpr _ e
        ; let rep = getRuntimeRep res_ty
        ; meta_exp_ty <- tcCodeTy m_var res_ty
        ; expr' <- tcCheckMonoExpr expr meta_exp_ty
-       ; untype_code <- tcLookupId unTypeCodeName
+       ; untype_code <- tcLookupKnownOccId unTypeCodeOcc
        ; let expr'' = mkHsApp
                          (mkLHsWrap (applyQuoteWrapper q)
                            (nlHsTyApp untype_code [rep, res_ty])) expr'

@@ -337,10 +337,10 @@ runRnSplice flavour run_meta ppr_res splice
             Just h  -> h splice
 
        -- TODO: Should call tcUntypedSplice here
-       ; let the_expr = case splice' of
-                HsUntypedSpliceExpr _ e ->  e
-                HsQuasiQuote _ q str -> mkQuasiQuoteExpr flavour q str
-                XUntypedSplice {} -> pprPanic "runRnSplice: XUntypedSplice" (pprUntypedSplice False Nothing splice')
+       ; the_expr <- case splice' of
+            HsUntypedSpliceExpr _ e -> pure e
+            HsQuasiQuote _ q str -> fst <$> rnLExpr (mkQuasiQuoteExpr flavour q str)
+            XUntypedSplice {} -> pprPanic "runRnSplice: XUntypedSplice" (pprUntypedSplice False Nothing splice')
 
              -- Typecheck the expression
        ; meta_exp_ty   <- tcMetaKnownOccTy meta_ty_name
@@ -392,18 +392,18 @@ recordPendingSplice _ _ (TcPending _ _ _) = panic "impossible"
 ------------------
 mkQuasiQuoteExpr :: UntypedSpliceFlavour -> LIdP GhcRn
                  -> XRec GhcPs FastString
-                 -> LHsExpr GhcRn
+                 -> LHsExpr GhcPs
 -- Return the expression (quoter "...quote...")
 -- which is what we must run in a quasi-quote
 mkQuasiQuoteExpr flavour quoter (L q_span' quote)
   = L q_span $ HsApp noExtField (L q_span
              $ HsApp noExtField (L q_span
-                    (mkHsVar (L (l2l q_span) quote_selector)))
+                    (mkHsVar (L (l2l q_span) (Exact (ExactOcc quote_selector)))))
                                 quoterExpr)
                     quoteExpr
   where
     q_span = noAnnSrcSpan (locA q_span')
-    quoterExpr = L (l2l quoter) $! mkHsVar          $! quoter
+    quoterExpr = L (l2l quoter) $! mkHsVar    $! Exact . ExactName <$> quoter
     quoteExpr  = L q_span $! HsLit noExtField $! HsString NoSourceText quote
     quote_selector = case flavour of
                        UntypedExpSplice  -> quoteExpName

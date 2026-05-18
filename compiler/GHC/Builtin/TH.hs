@@ -8,10 +8,8 @@ module GHC.Builtin.TH where
 
 import GHC.Prelude ()
 
-import GHC.Types.Name( Name, KnownOcc )
+import GHC.Types.Name( KnownOcc )
 import GHC.Types.Name.Occurrence
-import GHC.Types.Unique ( Unique )
-import GHC.Builtin.Uniques
 import GHC.Data.FastString
 
 -------------------- TH.Syntax -----------------------

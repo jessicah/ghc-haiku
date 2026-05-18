@@ -887,7 +887,7 @@ repC (L _ (ConDeclH98 { con_name = con
             ; ctxt' <- repMbContext mcxt
             ; if not is_existential && isNothing mcxt
               then return c'
-              else rep2 forallCName ([unC ex_bndrs, unC ctxt', unC c'])
+              else rep2 forallCOcc ([unC ex_bndrs, unC ctxt', unC c'])
             }
 
 repC (L l (ConDeclGADT { con_names  = cons
@@ -908,12 +908,12 @@ repC (L l (ConDeclGADT { con_names  = cons
     let loop last_bndrs' [] = do
           ctxt' <- repMbContext mcxt
           c'    <- repGadtDataCons cons args res_ty
-          rep2 forallCName ([unC last_bndrs', unC ctxt', unC c'])
+          rep2 forallCOcc ([unC last_bndrs', unC ctxt', unC c'])
         loop last_bndrs' (bndrs : bndrs_s) =
           addHsTyVarBinds FreshNamesOnly bndrs $ \bndrs' -> do
             body_c' <- loop bndrs' bndrs_s
             ctxt' <- repContext []
-            rep2 forallCName [unC last_bndrs', unC ctxt', unC body_c']
+            rep2 forallCOcc [unC last_bndrs', unC ctxt', unC body_c']
     in loop outer_bndrs' invis_inner_bndrs
 
   | Nothing <- m_invis_inner_bndrs
@@ -935,14 +935,14 @@ repMbContext Nothing          = repContext []
 repMbContext (Just (L _ cxt)) = repContext cxt
 
 repSrcUnpackedness :: SrcUnpackedness -> MetaM (Core (M TH.SourceUnpackedness))
-repSrcUnpackedness SrcUnpack   = rep2 sourceUnpackName         []
-repSrcUnpackedness SrcNoUnpack = rep2 sourceNoUnpackName       []
-repSrcUnpackedness NoSrcUnpack = rep2 noSourceUnpackednessName []
+repSrcUnpackedness SrcUnpack   = rep2 sourceUnpackOcc         []
+repSrcUnpackedness SrcNoUnpack = rep2 sourceNoUnpackOcc       []
+repSrcUnpackedness NoSrcUnpack = rep2 noSourceUnpackednessOcc []
 
 repSrcStrictness :: SrcStrictness -> MetaM (Core (M TH.SourceStrictness))
-repSrcStrictness SrcLazy     = rep2 sourceLazyName         []
-repSrcStrictness SrcStrict   = rep2 sourceStrictName       []
-repSrcStrictness NoSrcStrict = rep2 noSourceStrictnessName []
+repSrcStrictness SrcLazy     = rep2 sourceLazyOcc         []
+repSrcStrictness SrcStrict   = rep2 sourceStrictOcc       []
+repSrcStrictness NoSrcStrict = rep2 noSourceStrictnessOcc []
 
 repConDeclField :: HsConDeclField GhcRn -> MetaM (Core (M TH.BangType))
 repConDeclField (CDF { cdf_unpack, cdf_bang, cdf_type }) = do
@@ -2344,7 +2344,7 @@ globalVarLocal unique name
   = do  { MkC occ <- occNameLit name
         ; platform <- targetPlatform <$> getDynFlags
         ; let uni = mkIntegerExpr platform (toInteger $ getKey unique)
-        ; rep2_nwDsM mkNameLName [occ,uni] }
+        ; rep2_nwDsM mkNameLOcc [occ,uni] }
 
 globalVarExternal :: Module -> OccName -> DsM (Core TH.Name)
 globalVarExternal mod name_occ
@@ -2352,14 +2352,14 @@ globalVarExternal mod name_occ
         ; MkC pkg <- coreStringLit name_pkg
         ; MkC occ <- occNameLit name_occ
         ; if | isDataOcc name_occ
-             -> rep2_nwDsM mkNameG_dName [pkg,mod,occ]
+             -> rep2_nwDsM mkNameG_dOcc [pkg,mod,occ]
              | isVarOcc  name_occ
-             -> rep2_nwDsM mkNameG_vName [pkg,mod,occ]
+             -> rep2_nwDsM mkNameG_vOcc [pkg,mod,occ]
              | isTcOcc   name_occ
-             -> rep2_nwDsM mkNameG_tcName [pkg,mod,occ]
+             -> rep2_nwDsM mkNameG_tcOcc [pkg,mod,occ]
              | Just con_fs <- fieldOcc_maybe name_occ
              -> do { MkC con <- coreStringLit con_fs
-                   ; rep2_nwDsM mkNameG_fldName [pkg,mod,con,occ] }
+                   ; rep2_nwDsM mkNameG_fldOcc [pkg,mod,con,occ] }
              | otherwise
              -> pprPanic "GHC.HsToCore.Quote.globalVar" (ppr name_occ)
         }
@@ -2465,11 +2465,11 @@ krep2X lift_dsm get_wrap n xs = do
 
 
 
-dataCon' :: Name -> [CoreExpr] -> MetaM (Core a)
-dataCon' n args = do { id <- lift $ dsLookupDataCon n
+dataCon' :: KnownOcc -> [CoreExpr] -> MetaM (Core a)
+dataCon' n args = do { id <- lift $ dsLookupKnownOccDataCon n
                      ; return $ MkC $ mkCoreConApps id args }
 
-dataCon :: Name -> MetaM (Core a)
+dataCon :: KnownOcc -> MetaM (Core a)
 dataCon n = dataCon' n []
 
 
@@ -2615,7 +2615,7 @@ repDoBlock doName maybeModName (MkC ss) = do
     coreModNameM = case maybeModName of
       Just m -> do
         MkC s <- lift $ coreStringLit (moduleNameFS m)
-        mName <- rep2_nw mkModNameName [s]
+        mName <- rep2_nw mkModNameOcc [s]
         coreJust modNameTyConOcc mName
       _ -> coreNothing modNameTyConOcc
 
@@ -2918,15 +2918,15 @@ repH98DataCon con details
          case details of
            PrefixCon ps -> do
              arg_tys <- repPrefixConArgs IsNotPrefixConGADT ps
-             rep2 normalCName [unC con', unC arg_tys]
+             rep2 normalCOcc [unC con', unC arg_tys]
            InfixCon st1 st2 -> do
              verifyLinearFields IsNotPrefixConGADT [st1, st2]
              arg1 <- repConDeclField st1
              arg2 <- repConDeclField st2
-             rep2 infixCName [unC arg1, unC con', unC arg2]
+             rep2 infixCOcc [unC arg1, unC con', unC arg2]
            RecCon ips -> do
              arg_vtys <- repRecConArgs ips
-             rep2 recCName [unC con', unC arg_vtys]
+             rep2 recCOcc [unC con', unC arg_vtys]
 
 repGadtDataCons :: NonEmpty (LocatedN Name)
                 -> HsConDeclGADTDetails GhcRn
@@ -2938,11 +2938,11 @@ repGadtDataCons cons details res_ty
            PrefixConGADT _ ps -> do
              arg_tys <- repPrefixConArgs IsPrefixConGADT ps
              res_ty' <- repLTy res_ty
-             rep2 gadtCName [ unC (nonEmptyCoreList' cons'), unC arg_tys, unC res_ty']
+             rep2 gadtCOcc [ unC (nonEmptyCoreList' cons'), unC arg_tys, unC res_ty']
            RecConGADT _ ips -> do
              arg_vtys <- repRecConArgs ips
              res_ty'  <- repLTy res_ty
-             rep2 recGadtCName [unC (nonEmptyCoreList' cons'), unC arg_vtys,
+             rep2 recGadtCOcc [unC (nonEmptyCoreList' cons'), unC arg_vtys,
                                 unC res_ty']
 
 -- TH currently only supports linear constructors.
@@ -3197,15 +3197,15 @@ repRdrName rdr_name = do
       -- used for holes anyway so it probably never happens
 
 repNameS :: Core String -> MetaM (Core TH.Name)
-repNameS (MkC name) = rep2_nw mkNameSName [name]
+repNameS (MkC name) = rep2_nw mkNameSOcc [name]
 
 repNameQ :: Core String -> Core String -> MetaM (Core TH.Name)
-repNameQ (MkC mn) (MkC name) = rep2_nw mkNameQName [mn, name]
+repNameQ (MkC mn) (MkC name) = rep2_nw mkNameQOcc [mn, name]
 
 --------------- Miscellaneous -------------------
 
 repGensym :: Core String -> MetaM (Core (M TH.Name))
-repGensym (MkC lit_str) = rep2 newNameName [lit_str]
+repGensym (MkC lit_str) = rep2 newNameOcc [lit_str]
 
 repBindM :: Type -> Type        -- a and b
          -> Core (M a) -> Core (a -> M b) -> MetaM (Core (M b))
