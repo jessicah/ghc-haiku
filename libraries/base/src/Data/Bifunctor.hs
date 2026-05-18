@@ -21,7 +21,9 @@ module Data.Bifunctor
 import Prelude
 import Control.Applicative  ( Const(..) )
 import GHC.Generics ( K1(..) )
+#if __GLASGOW_HASKELL__ >= 1001
 import qualified GHC.Essentials as Rebindable
+#endif
 
 -- $setup
 -- >>> import Prelude

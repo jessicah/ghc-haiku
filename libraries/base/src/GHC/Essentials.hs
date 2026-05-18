@@ -25,7 +25,7 @@ module GHC.Essentials
     -- Misc
     , (.), (&&), not, foldrList, build, map
     , seq#, ($), assert, considerAccessible
-    , augment, otherwise,
+    , augment, otherwise
 
     -- Applicative
     , Applicative, pure, mzip, (<*>), (*>), liftA2
@@ -167,11 +167,12 @@ module GHC.Essentials
     -- Typeable and type representations
     , SomeTypeRep( SomeTypeRep ), TR.Module( Module )
     , TyCon( TyCon ), TrName( TrNameS )
-    , KindRep( KindRepTyConApp, KindRepVar, KindRepApp, KindRepFun, KindRepTYPE, KindRepTypeLitS )
+    , KindRep( KindRepTyConApp, KindRepVar, KindRepApp, KindRepFun, KindRepType, KindRepTypeLitS )
     , TypeLitSort( TypeLitSymbol, TypeLitNat, TypeLitChar )
     , typeRep#
     , mkTrCon, mkTrAppChecked, mkTrFun
     , typeNatTypeRep, typeSymbolTypeRep, typeCharTypeRep
+    , krepStar, krepStarArr, krepStarArrStarArr, krepConstraint
 
     -- More things with RULES
     , integerToFloat#, integerToDouble#, rationalToFloat#, rationalToDouble#
@@ -235,10 +236,10 @@ module GHC.Essentials
     , TH.bang, TH.bangType, TH.varBangType
     , TH.unidir, TH.implBidir, TH.explBidir
     , TH.prefixPatSyn, TH.recordPatSyn, TH.infixPatSyn
-    , forallT, forallVisT, varT, conT, infixT, tupleT,
-    , unboxedTupleT, unboxedSumT, arrowT, mulArrowT, listT,
-    , appT, appKindT, sigT, equalityT, litT, promotedT,
-    , promotedTupleT, promotedNilT, promotedConsT,
+    , forallT, forallVisT, varT, conT, infixT, tupleT
+    , unboxedTupleT, unboxedSumT, arrowT, mulArrowT, listT
+    , appT, appKindT, sigT, equalityT, litT, promotedT
+    , promotedTupleT, promotedNilT, promotedConsT
     , wildCardT, implicitParamT
     , numTyLit, strTyLit, charTyLit
     , plainTV, kindedTV
@@ -249,7 +250,7 @@ module GHC.Essentials
     , starK, constraintK
     , noSig, kindSig, tyVarSig
     , injectivityAnn
-    , TH.cCall, TH.stdCall, TH.cApiCall, TH.primCall, TH.javaScriptCall
+    , TH.cCall, TH.stdCall, TH.cApi, TH.prim, TH.javaScript
     , TH.unsafe, TH.safe, TH.interruptible
     , TH.ruleVar, TH.typedRuleVar
     , TH.funDep, TH.tySynEqn
@@ -304,9 +305,10 @@ import GHC.Internal.Control.Arrow( arr, first, app, (|||) )
 import GHC.Internal.Desugar( (>>>) )  -- See Note [Tricky known-occ cases]
 import GHC.Internal.OverloadedLabels( fromLabel )
 import GHC.Internal.Records
-import GHC.Internal.Types ( unpackCString# , unpackCStringUtf8#
-                          , unpackFoldrCString#, unpackFoldrCStringUtf8#, unpackAppendCString#
-                          , unpackAppendCStringUtf8#, cstringLength# ) as CS
+import GHC.Internal.Types as CS
+  ( unpackCString# , unpackCStringUtf8#
+  , unpackFoldrCString#, unpackFoldrCStringUtf8#, unpackAppendCString#
+  , unpackAppendCStringUtf8#, cstringLength# )
 import GHC.Internal.TypeError( TypeError, ErrorMessage(..), Unsatisfiable, unsatisfiable )
 import GHC.Internal.System.IO( print )
 import qualified GHC.Internal.IsList as IL
@@ -315,7 +317,7 @@ import GHC.Internal.IO.Exception( assertError )
 import GHC.Internal.Int( Int8(I8#), Int16(I16#), Int32(I32#), Int64(I64#) )
 import GHC.Internal.Word( Word8(W8#), Word16(W16#), Word32(W32#), Word64(W64#) )
 
-import GHC.Internal.Unsafe.Coerce( UnsafeEquality(..), unsafeEqualityProof )
+import GHC.Internal.Unsafe.Coerce( UnsafeEquality(..), unsafeEqualityProof, unsafeCoerce# )
 
 import GHC.Internal.StaticPtr( IsStatic(..), StaticPtr, StaticPtrInfo(..) )
 import GHC.Internal.StaticPtr.Internal( makeStatic )
@@ -332,7 +334,7 @@ import GHC.Internal.TH.Syntax as TH
    -- hiding(Fixity) see Note [Tricky known-occ cases] in GHC.Builtin.KnownOccs
 import GHC.Internal.TH.Lib as TH
 import GHC.Internal.TH.Lift
-import GHC.Internal.TH.Monad
+import GHC.Internal.TH.Monad as TH
 import GHC.Internal.TopHandler
 import GHC.Internal.GHCi
 import GHC.Internal.Desugar (toAnnotationWrapper)

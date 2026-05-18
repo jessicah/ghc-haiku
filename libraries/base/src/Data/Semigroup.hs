@@ -122,9 +122,13 @@ import           GHC.Internal.Data.Semigroup.Internal
 import           GHC.Internal.Control.Monad.Fix
 import           GHC.Internal.Data.Data
 import           GHC.Generics( Generic, Generic1 )
+#if __GLASGOW_HASKELL__ >= 1001
 import qualified GHC.Generics as Rebindable hiding( Fixity(..) )
+#endif
 import qualified GHC.Internal.List as List
+#if __GLASGOW_HASKELL__ >= 1001
 import qualified GHC.Essentials as Rebindable
+#endif
 
 -- $setup
 -- >>> import Prelude

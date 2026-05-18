@@ -6,6 +6,7 @@
 --
 -- @since 4.18.0.0
 
+{-# LANGUAGE CPP #-}
 {-# LANGUAGE FlexibleInstances          #-}
 {-# LANGUAGE GeneralizedNewtypeDeriving #-}
 {-# LANGUAGE NoImplicitPrelude          #-}
@@ -59,7 +60,9 @@ import Prelude
        (Maybe (..), Monad (..), Ord, Ordering (..), id, seq, ($!), ($), (.),
        (=<<), flip, const, error)
 
+#if __GLASGOW_HASKELL__ >= 1001
 import qualified GHC.Essentials as Rebindable
+#endif
 
 -- $setup
 -- >>> import Prelude hiding (foldr1, foldl1, head, last, minimum, maximum)

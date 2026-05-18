@@ -1,3 +1,4 @@
+{-# LANGUAGE CPP #-}
 {-# LANGUAGE FlexibleContexts     #-}
 {-# LANGUAGE FlexibleInstances    #-}
 {-# LANGUAGE DefaultSignatures    #-}
@@ -72,7 +73,9 @@ module Data.Functor.Classes (
   ) where
 
 import Prelude hiding( foldr )
+#if __GLASGOW_HASKELL__ >= 1001
 import qualified GHC.Essentials as Rebindable
+#endif
 
 import Control.Applicative (Alternative((<|>)), Const(Const))
 

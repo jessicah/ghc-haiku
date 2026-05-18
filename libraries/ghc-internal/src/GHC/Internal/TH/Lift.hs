@@ -41,7 +41,6 @@ import GHC.Internal.TH.Lib
     -- See wrinkle (W4) of Note [Tracking dependencies on primitives]
 
 import GHC.Internal.Data.Either
-import GHC.Internal.Types (unpackCString#)
 import GHC.Internal.Integer
 import GHC.Internal.Maybe (Maybe(..))
 import GHC.Internal.Prim (Addr#, Char#, Double#, Float#, Int#, Word#)

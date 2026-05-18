@@ -1,3 +1,4 @@
+{-# LANGUAGE CPP #-}
 {-# LANGUAGE Trustworthy #-}
 {-# LANGUAGE DeriveGeneric #-}
 {-# LANGUAGE GeneralizedNewtypeDeriving #-}
@@ -66,10 +67,12 @@ import GHC.Internal.Data.Data (Data)
 import GHC.Generics( Generic, Generic1 )
 import GHC.Internal.Functor.ZipList (ZipList(..))
 
+#if __GLASGOW_HASKELL__ >= 1001
 import qualified GHC.Internal.Data.Data as Rebindable
 import qualified GHC.Internal.Data.Typeable.Internal as Rebindable
 import qualified GHC.Num as Rebindable
 import qualified GHC.Generics as Rebindable hiding( Fixity(..) )
+#endif
 
 -- $setup
 -- >>> import Prelude

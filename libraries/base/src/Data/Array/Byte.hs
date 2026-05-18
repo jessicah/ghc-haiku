@@ -8,6 +8,7 @@
 --
 -- Derived from @primitive@ package.
 
+{-# LANGUAGE CPP #-}
 {-# LANGUAGE BangPatterns #-}
 {-# LANGUAGE MagicHash #-}
 {-# LANGUAGE TypeFamilies #-}
@@ -21,7 +22,9 @@ module Data.Array.Byte (
 ) where
 
 import Prelude
+#if __GLASGOW_HASKELL__ >= 1001
 import qualified GHC.Essentials as Rebindable
+#endif
 import GHC.Internal.Data.Bits ((.&.), unsafeShiftR)
 import GHC.Internal.Data.Data (mkNoRepType, Data(..))
 import GHC.Internal.Data.Typeable (Typeable)

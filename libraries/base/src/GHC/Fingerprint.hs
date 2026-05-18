@@ -1,3 +1,4 @@
+{-# LANGUAGE CPP #-}
 {-# LANGUAGE Safe #-}
 
 module GHC.Fingerprint (
@@ -8,7 +9,9 @@ module GHC.Fingerprint (
         getFileHash
    ) where
 
+#if __GLASGOW_HASKELL__ >= 1001
 import qualified GHC.Essentials as Rebindable
+#endif
 
 import GHC.Internal.Fingerprint
 import Data.Function (($))

@@ -1,3 +1,4 @@
+{-# LANGUAGE CPP #-}
 {-# LANGUAGE DeriveDataTypeable #-}
 {-# LANGUAGE DeriveGeneric #-}
 {-# LANGUAGE PolyKinds #-}
@@ -24,7 +25,9 @@ module Data.Functor.Product (
   ) where
 
 import Prelude
+#if __GLASGOW_HASKELL__ >= 1001
 import qualified GHC.Essentials as Rebindable
+#endif
 import Control.Applicative
 import GHC.Internal.Control.Monad (MonadPlus(..))
 import GHC.Internal.Control.Monad.Fix (MonadFix(..))
