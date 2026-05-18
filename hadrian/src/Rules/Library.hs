@@ -20,6 +20,7 @@ import Utilities
 import Data.Time.Clock
 import Rules.Generate (generatedDependencies)
 import Oracles.Flag
+import Oracles.Setting (setting, Setting (ProjectVersionForLib, ProjectVersion))
 
 
 -- * Library 'Rules'
@@ -203,10 +204,20 @@ extraObjects context
 
     | package context == rts = do
           target   <- interpretInContext context getStagedTarget
-          builddir <- buildPath context
-          return [ builddir -/- "libHSghc-internal.dll.a"
-                 | archOS_OS (tgtArchOs target) == OSMinGW32
-                 , Dynamic `wayUnit` way context ]
+          if not (archOS_OS (tgtArchOs target) == OSMinGW32
+                && Dynamic `wayUnit` way context)
+          then return []
+          else do
+            -- Find the ghc-internal library file name
+            ghcInternalDllName <- takeFileName <$> pkgLibraryFile (Context {
+                    stage = stage context,
+                    way = way context,
+                    iplace = iplace context,
+                    package = ghcInternal
+                })
+
+            builddir <- buildPath context
+            return [ builddir -/- ghcInternalDllName <> ".a"]
 
     | otherwise = return []
 
