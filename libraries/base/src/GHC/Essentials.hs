@@ -195,7 +195,7 @@ module GHC.Essentials
     , Lift, Quote  -- The Lift and Quote classeso
     , Q, DecsQ, ExpQ, TypeQ, PatQ
     , Name, Decs, TH.Type, FunDep
-    , Pred, Code, InjectivityAnn, Overlap, ModName, QuasiQuoter
+    , Pred, Code, InjectivityAnn, ModName
     , Con, BangType, VarBangType, RuleBndr, TySynEqn, Role, DerivClause
     , Kind, TyVarBndrUnit, TyVarBndrSpec, TyVarBndrVis, DerivStrategy
     , sequenceQ, newName, mkName, mkNameG_v, mkNameG_d, mkNameG_tc, mkNameG_fld, mkNameL
@@ -221,6 +221,9 @@ module GHC.Essentials
          , letE, caseE, doE, mdoE, compE, fromE, fromThenE, fromToE, fromThenToE
          , listE, sigE, recConE, recUpdE, staticE, unboundVarE, labelE, implicitParamVarE
          , getFieldE, projectionE, typeE, forallE, forallVisE, constrainedE
+    , TH.cxt
+    , TH.noSourceUnpackedness, TH.sourceNoUnpack, TH.sourceUnpack
+    , TH.noSourceStrictness, TH.sourceLazy, TH.sourceStrict
     , FieldExp, fieldExp
     , FieldPat, fieldPat
     , Match, match
@@ -228,6 +231,35 @@ module GHC.Essentials
     , Stmt, bindS, letS, noBindS, parS, recS
     , Body, normalB, guardedB
     , Guard, normalGE, patGE
+    , normalC, recC, infixC, forallC, gadtC, recGadtC
+    , TH.bang, TH.bangType, TH.varBangType
+    , TH.unidir, TH.implBidir, TH.explBidir
+    , TH.prefixPatSyn, TH.recordPatSyn, TH.infixPatSyn
+    , forallT, forallVisT, varT, conT, infixT, tupleT,
+    , unboxedTupleT, unboxedSumT, arrowT, mulArrowT, listT,
+    , appT, appKindT, sigT, equalityT, litT, promotedT,
+    , promotedTupleT, promotedNilT, promotedConsT,
+    , wildCardT, implicitParamT
+    , numTyLit, strTyLit, charTyLit
+    , plainTV, kindedTV
+    , plainInvisTV, kindedInvisTV
+    , specifiedSpec, inferredSpec
+    , bndrReq, bndrInvis
+    , nominalR, representationalR, phantomR, inferR
+    , starK, constraintK
+    , noSig, kindSig, tyVarSig
+    , injectivityAnn
+    , TH.cCall, TH.stdCall, TH.cApiCall, TH.primCall, TH.javaScriptCall
+    , TH.unsafe, TH.safe, TH.interruptible
+    , TH.ruleVar, TH.typedRuleVar
+    , TH.funDep, TH.tySynEqn
+    , TH.valueAnnotation, TH.typeAnnotation, TH.moduleAnnotation
+    , TH.derivClause
+    , TH.stockStrategy, TH.anyclassStrategy, TH.newtypeStrategy, TH.viaStrategy
+    , TH.QuasiQuoter(..)
+    , TH.Inline(..), TH.RuleMatch(..)
+    , TH.Phases(..) , TH.Overlap(..)
+    , TH.NamespaceSpecifier(..)
 
     -- GHCi
     , GHCiSandboxIO(ghciStepIO)
@@ -298,7 +330,7 @@ import GHC.Internal.TH.Syntax as TH
        hiding( Fixity(..), SourceUnpackedness(..), SourceStrictness(..)
              , DecidedStrictness(..) )
    -- hiding(Fixity) see Note [Tricky known-occ cases] in GHC.Builtin.KnownOccs
-import GHC.Internal.TH.Lib
+import GHC.Internal.TH.Lib as TH
 import GHC.Internal.TH.Lift
 import GHC.Internal.TH.Monad
 import GHC.Internal.TopHandler
