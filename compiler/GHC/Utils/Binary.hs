@@ -2291,8 +2291,8 @@ instance Binary KindRep where
           2 -> KindRepApp <$> get bh <*> get bh
           3 -> KindRepFun <$> get bh <*> get bh
 #if __GLASGOW_HASKELL__ > 1000
-          4 -> KindRepType
-          5 -> KindRepConstraint
+          4 -> pure KindRepType
+          5 -> pure KindRepConstraint
           6 -> KindRepTypeLit <$> get bh <*> get bh
 #else
           4 -> KindRepTYPE <$> get bh
