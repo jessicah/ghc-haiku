@@ -41,10 +41,10 @@ module GHC.Base
     , gtWord, geWord, leWord, ltWord, compareWord, compareWord#
 
       -- * C Strings
-    , unpackCString#, unpackAppendCString#, unpackFoldrCString#
-    , cstringLength#
-    , unpackCStringUtf8#, unpackAppendCStringUtf8#, unpackFoldrCStringUtf8#
-    , unpackNBytes#
+    , CS.unpackCString#, CS.unpackAppendCString#, CS.unpackFoldrCString#
+    , CS.cstringLength#
+    , CS.unpackCStringUtf8#, CS.unpackAppendCStringUtf8#, CS.unpackFoldrCStringUtf8#
+    , CS.unpackNBytes#
 
       -- * Magic combinators
     , inline, noinline, lazy, oneShot, runRW#, seq#, DataToTag(..)
@@ -394,7 +394,17 @@ import GHC.Internal.Err
 import GHC.Internal.IO (seq#)
 import GHC.Internal.Magic.Dict
 import GHC.Internal.Maybe
+import qualified GHC.Types as CS (
+  unpackCString#, unpackAppendCString#, unpackFoldrCString#,
+  cstringLength#,
+  unpackCStringUtf8#, unpackAppendCStringUtf8#, unpackFoldrCStringUtf8#,
+  unpackNBytes#
+  )
 import GHC.Types hiding (
+  unpackCString#, unpackAppendCString#, unpackFoldrCString#,
+  cstringLength#,
+  unpackCStringUtf8#, unpackAppendCStringUtf8#, unpackFoldrCStringUtf8#,
+  unpackNBytes#,
   Unit#,
   Solo#(..),
   Tuple0#,
