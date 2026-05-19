@@ -40,7 +40,7 @@
 -----------------------------------------------------------------------------
 
 module GHC.Internal.StaticPtr
-  ( StaticPtr
+  ( StaticPtr(..)
   , deRefStaticPtr
   , StaticKey
   , staticKey
