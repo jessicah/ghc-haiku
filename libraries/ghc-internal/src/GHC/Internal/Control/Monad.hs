@@ -1,9 +1,6 @@
 {-# LANGUAGE Trustworthy #-}
 {-# LANGUAGE NoImplicitPrelude #-}
 
-{-# OPTIONS_GHC -fdefines-known-key-names #-}
-    -- Defines guard
-
 -----------------------------------------------------------------------------
 -- |
 -- Module      :  GHC.Internal.Control.Monad

@@ -2,9 +2,6 @@
 {-# LANGUAGE NoImplicitPrelude #-}
 {-# LANGUAGE TypeOperators #-}
 
-{-# OPTIONS_GHC -fdefines-known-key-names #-}
-    -- Defines loop, mfix
-
 -- For head in instance MonadFix []
 {-# OPTIONS_GHC -Wno-x-partial #-}
 

@@ -173,7 +173,7 @@ knownKeyTable
     , (mkTcOcc "Ptr", ptrTyConKey)
     , (mkTcOcc "FunPtr", funPtrTyConKey)
 
-    -- Class Monad, MonadFix, MonadZip
+    -- Class Monad
     , (mkTcOcc "Monad",        monadClassKey)
     , (thenMClassOpOcc,        thenMClassOpKey)
     , (returnMClassOpOcc,      returnMClassOpKey)
