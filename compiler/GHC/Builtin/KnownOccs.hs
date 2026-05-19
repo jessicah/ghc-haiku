@@ -194,8 +194,8 @@ returnIOIdOcc = mkVarOcc "returnIO"
 bindIOIdOcc   = mkVarOcc "bindIO"
 thenIOIdOcc   = mkVarOcc "thenIO"
 printIdOcc    = mkVarOcc "print"
-ioTyConOcc    = mkTcOcc  "IO"
-ioDataConOcc  = mkTcOcc  "IO"
+ioTyConOcc    = mkTcOcc   "IO"
+ioDataConOcc  = mkDataOcc "IO"
 
 -- Enumerations
 enumFromClassOpOcc, enumFromThenClassOpOcc,
