@@ -17,6 +17,7 @@
 {-# LANGUAGE ViewPatterns #-}
 {-# LANGUAGE RoleAnnotations #-}
 {-# LANGUAGE QuantifiedConstraints #-}
+{-# OPTIONS_GHC -fdefines-known-key-names #-}
 
 {-|
 GHC's @DataKinds@ language extension lifts data constructors, natural
