@@ -257,8 +257,10 @@ knownKeyTable
     , (mkVarOcc "unpackCStringUtf8#", unpackCStringUtf8IdKey)
 
     -- JS primitives
+#if defined(javascript_HOST_ARCH)
     , (mkVarOcc "unsafeUnpackJSStringUtf8##", unsafeUnpackJSStringUtf8ShShKey)
     , (mkTcOcc "JSVal",                       jsvalTyConKey)
+#endif
 
     -- Type rep
     , (mkTcOcc "TyCon", trTyConTyConKey)
@@ -425,7 +427,7 @@ monadFailClassKey :: KnownKey
 monadFailClassKey       = mkPreludeClassUnique 29
 
 monadPlusClassKey :: KnownKey
-monadPlusClassKey = mkPreludeClassUnique 30
+monadPlusClassKey       = mkPreludeClassUnique 30
 
 isStringClassKey :: KnownKey
 isStringClassKey        = mkPreludeClassUnique 33

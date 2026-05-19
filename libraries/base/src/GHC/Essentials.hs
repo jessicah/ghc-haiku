@@ -21,6 +21,7 @@ module GHC.Essentials
     , Functor, fmap, (<$)
     , Monad, (>>), (>>=), return, fail, guard, mfix, join
     , Alternative
+    , MonadFail, MonadPlus
 
     -- Misc
     , (.), (&&), not, foldrList, build, map
@@ -145,7 +146,7 @@ module GHC.Essentials
 
     -- Static pointers
     , IsStatic( fromStaticPtr ), makeStatic
-    , StaticPtr, StaticPtrInfo( StaticPtrInfo )
+    , StaticPtr( StaticPtr ), StaticPtrInfo( StaticPtrInfo )
 
     -- Stable pointers
     , StablePtr, newStablePtr
@@ -349,5 +350,5 @@ import GHC.Internal.Exception.Context
 import GHC.Internal.Ptr
 import GHC.Internal.Foreign.C.ConstPtr
 #if defined(javascript_HOST_ARCH)
-import GHC.Internal.JS.Prim (unsafeUnpackJSStringUtf8##)
+import GHC.Internal.JS.Prim (unsafeUnpackJSStringUtf8##, JSVal)
 #endif
