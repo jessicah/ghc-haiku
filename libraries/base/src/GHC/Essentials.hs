@@ -62,6 +62,7 @@ module GHC.Essentials
     , U1(..), Par1(..), Rec0, Rec1(..), K1(..), M1(..), S1, C1, D1
     , V1, (:+:)(L1, R1), (:*:)((:*:)), (:.:)(Comp1, unComp1)
     , UAddr, UChar, UDouble, UFloat, UInt, UWord, Meta(..)
+    , uAddr#, uChar#, uDouble#, uFloat#, uInt#, uWord#
     , FixityI(..), Associativity(..), SourceUnpackedness(..), SourceStrictness(..)
     , DecidedStrictness(..)
 
