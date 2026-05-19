@@ -75,6 +75,7 @@ module GHC.Essentials
     -- Other data types
     , Either(..)
     , Void
+    , NonEmpty
 
     -- FFI
     , Ptr, FunPtr
@@ -273,6 +274,9 @@ module GHC.Essentials
 
     , toAnnotationWrapper
 
+    -- Debug
+    , trace
+
 #if defined(javascript_HOST_ARCH)
     -- JS primitives
     , unsafeUnpackJSStringUtf8##
@@ -280,6 +284,7 @@ module GHC.Essentials
     ) where
 
 import GHC.Internal.Base hiding( foldr )
+import GHC.Internal.Debug.Trace( trace )
 import GHC.Internal.Show
 import GHC.Internal.Read
 import GHC.Internal.Num
