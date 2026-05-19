@@ -165,7 +165,10 @@ module GHC.Builtin.WiredIn.Types (
         naturalNSDataCon, naturalNSDataConName,
         naturalNBDataCon, naturalNBDataConName,
 
-         pretendNameIsInScope,
+        -- * GHC
+        pluginTyConName, frontendPluginTyConName,
+
+        pretendNameIsInScope,
     ) where
 
 import GHC.Prelude
@@ -229,6 +232,7 @@ import Numeric          ( showInt )
 
 import Data.Word (Word8)
 import Control.Applicative ((<|>))
+import GHC.Types.SrcLoc (noSrcSpan)
 
 alpha_tyvar :: [TyVar]
 alpha_tyvar = [alphaTyVar]
@@ -2886,6 +2890,18 @@ naturalNSDataCon = pcDataCon naturalNSDataConName [] [wordPrimTy] naturalTyCon
 naturalNBDataCon :: DataCon
 naturalNBDataCon = pcDataCon naturalNBDataConName [] [byteArrayPrimTy] naturalTyCon
 
+---------------------------------------
+-- ghc
+---------------------------------------
+
+pLUGINS :: Module
+pLUGINS = mkThisGhcModule (fsLit "GHC.Driver.Plugins")
+
+pluginTyConName :: Name
+pluginTyConName = mkKnownKeyName pluginTyConKey pLUGINS (mkOccName tcName "Plugin") noSrcSpan
+
+frontendPluginTyConName :: Name
+frontendPluginTyConName = mkKnownKeyName frontendPluginTyConKey pLUGINS (mkOccName tcName "FrontendPlugin") noSrcSpan
 
 {-
 ************************************************************************

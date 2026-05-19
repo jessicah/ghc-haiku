@@ -248,10 +248,6 @@ knownKeyTable
     -- Unsafe coercion proofs
     , (mkVarOcc "unsafeCoerce#", unsafeCoercePrimIdKey)
 
-    -- Plugins
-    , (mkTcOcc "Plugin", pluginTyConKey)
-    , (mkTcOcc "FrontendPlugin", frontendPluginTyConKey)
-
     -- Base strings Strings
     , (mkVarOcc "unpackCString#",     unpackCStringIdKey)
     , (mkVarOcc "unpackCStringUtf8#", unpackCStringUtf8IdKey)
