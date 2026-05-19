@@ -179,14 +179,8 @@ fromStaticPtrClassOpOcc, newStablePtrIdOcc :: KnownOcc
 fromStaticPtrClassOpOcc = mkVarOcc "fromStaticPtr"
 newStablePtrIdOcc       = mkVarOcc "newStablePtr"
 
-staticPtrTyConOcc, staticPtrInfoDataConOcc :: KnownOcc
-staticPtrTyConOcc        = mkTcOcc   "StaticPtr"
-staticPtrInfoDataConOcc  = mkDataOcc "StaticPtrInfo"
-
-knownNatClassOcc, knownSymbolClassOcc, knownCharClassOcc :: KnownOcc
-knownNatClassOcc    = mkTcOcc "KnownNat"
-knownSymbolClassOcc = mkTcOcc "KnownSymbol"
-knownCharClassOcc   = mkTcOcc "KnownChar"
+staticPtrTyConOcc :: KnownOcc
+staticPtrTyConOcc = mkTcOcc   "StaticPtr"
 
 returnIOIdOcc, bindIOIdOcc, thenIOIdOcc,
   printIdOcc, ioTyConOcc, ioDataConOcc :: KnownOcc
@@ -226,11 +220,10 @@ typeLitCharDataConOcc   = mkDataOcc "TypeLitChar"
 
 
 trModuleTyConOcc, trModuleDataConOcc, trNameSDataConOcc
-  , trTyConTyConOcc, trTyConDataConOcc :: KnownOcc
+  , trTyConDataConOcc :: KnownOcc
 trModuleTyConOcc     = mkTcOcc "Module"
 trModuleDataConOcc   = mkDataOcc "Module"
 trNameSDataConOcc    = mkDataOcc "TrNameS"
-trTyConTyConOcc      = mkTcOcc   "TyCon"
 trTyConDataConOcc    = mkDataOcc "TyCon"
 
 -- Typeable representation types

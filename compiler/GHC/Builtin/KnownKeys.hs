@@ -379,8 +379,6 @@ pureAClassOpOcc    = mkVarOcc "pure"
 returnMClassOpOcc  = mkVarOcc "return"
 thenMClassOpOcc    = mkVarOcc ">>"
 bindMClassOpOcc    = mkVarOcc ">>="
-  -- ROMES:TODO: bindMClassOpOcc does not have a Known Names Table Entry. What
-  -- happens to all these occs needed for Quote? Should we make them just KnownOcc?
 thenAClassOpOcc    = mkVarOcc "*>"
 mappendClassOpOcc  = mkVarOcc "mappend"
 getFieldClassOpOcc = mkVarOcc "getField"
@@ -483,7 +481,7 @@ addrPrimTyConKey, arrayPrimTyConKey, boolTyConKey, byteArrayPrimTyConKey,
   int32PrimTyConKey, int32TyConKey, int64PrimTyConKey, int64TyConKey,
   integerTyConKey, naturalTyConKey, listTyConKey, maybeTyConKey,
   weakPrimTyConKey, mutableArrayPrimTyConKey, mutableByteArrayPrimTyConKey,
-  orderingTyConKey, mVarPrimTyConKey, ratioTyConKey, rationalTyConKey,
+  orderingTyConKey, mVarPrimTyConKey, ratioTyConKey,
   realWorldTyConKey, stablePtrPrimTyConKey, stablePtrTyConKey, eqTyConKey,
   heqTyConKey, smallArrayPrimTyConKey, smallMutableArrayPrimTyConKey,
   stringTyConKey, ccArrowTyConKey, ctArrowTyConKey, tcArrowTyConKey :: KnownKey
@@ -519,9 +517,7 @@ mutableArrayPrimTyConKey                = mkPreludeTyConUnique 30
 mutableByteArrayPrimTyConKey            = mkPreludeTyConUnique 31
 orderingTyConKey                        = mkPreludeTyConUnique 32
 mVarPrimTyConKey                        = mkPreludeTyConUnique 33
--- ioPortPrimTyConKey (34) was killed
 ratioTyConKey                           = mkPreludeTyConUnique 35
-rationalTyConKey                        = mkPreludeTyConUnique 36
 realWorldTyConKey                       = mkPreludeTyConUnique 37
 stablePtrPrimTyConKey                   = mkPreludeTyConUnique 38
 stablePtrTyConKey                       = mkPreludeTyConUnique 39

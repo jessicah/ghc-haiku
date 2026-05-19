@@ -137,7 +137,7 @@ import GHC.Iface.Errors.Types
 import Language.Haskell.Syntax.BooleanFormula (BooleanFormula)
 import Language.Haskell.Syntax.BooleanFormula qualified as BF(BooleanFormula(..))
 import Language.Haskell.Syntax.Extension (NoExtField (NoExtField))
-import GHC.Builtin.KnownOccs (ioTyConOcc)
+import GHC.Builtin.KnownKeys (ioTyConKey)
 
 {-
 This module takes
@@ -983,7 +983,7 @@ mk_top_id (IfGblTopBndr gbl_name)
   -- rather than the current module so we need this special case.
   -- See some similar logic in `GHC.Rename.Env`.
   | Just rOOT_MAIN == nameModule_maybe gbl_name
-    = lookupKnownOccThing ioTyConOcc KES_FromModule >>= \case
+    = lookupKnownKeyThing ioTyConKey KES_FromModule >>= \case
         Failed err          -> failIfM (pprDiagnostic err)
         Succeeded ioTyThing -> do
           ATyCon ioTyCon <- pure ioTyThing

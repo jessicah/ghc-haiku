@@ -23,6 +23,7 @@ import GHC.Iface.Env( newGlobalBinder )
 
 import GHC.Builtin.Modules( gHC_TYPES, gHC_PRIM )
 import GHC.Builtin.KnownOccs
+import GHC.Builtin.KnownKeys (trTyConTyConKey)
 import GHC.Builtin.WiredIn.Prim ( primTyCons )
 import GHC.Builtin.WiredIn.Types
                   ( runtimeRepTyCon
@@ -428,7 +429,7 @@ data TyConTodo
 
 todoForTyCons :: Module -> Id -> [TyCon] -> TcM TypeRepTodo
 todoForTyCons mod mod_id tycons = do
-    trTyConTy <- mkTyConTy <$> tcLookupKnownOccTyCon trTyConTyConOcc
+    trTyConTy <- mkTyConTy <$> tcLookupKnownKeyTyCon trTyConTyConKey
     let mk_rep_id :: TyConRepName -> Id
         mk_rep_id rep_name = mkExportedVanillaId rep_name trTyConTy
                              `setInlinePragma` neverInlinePragma

@@ -246,7 +246,7 @@ How known-occ entities work
 * Known-occ lookup (normal case: KES_FromModule)
   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   In normal client code, suppose the desugarer calls
-     dsLookupKnownKeyTyCon rationalTyConKey
+     dsLookupKnownKeyTyCon ioTyConKey
   or
      dsLookupKnownOccTyCon rationalTyConOcc
 
@@ -304,8 +304,8 @@ Known-key entities are
 * All the known-key names are gathered in one table:
       knownKeyTable :: [(KnownOcc, KnownKey)]
       knownKeyTable
-        = [ (mkTcOcc "Rational",     rationalTyConKey)
-          , (mkTcOcc "Eq",           eqClassKey)
+        = [ (mkTcOcc "IO", ioTyConKey)
+          , (mkTcOcc "Eq", eqClassKey)
           ... etc ... ]
 
 * Because of (KnownOccNameInvariant) we can turn that table into two mappings:

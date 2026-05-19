@@ -1975,7 +1975,7 @@ generateMainBinding tcg_env main_name = do
 
 getIOType :: TcM (TcType, TcType)
 -- Return (IO alpha, alpha) for fresh alpha
-getIOType = do { ioTyCon <- tcLookupKnownOccTyCon ioTyConOcc
+getIOType = do { ioTyCon <- tcLookupKnownKeyTyCon ioTyConKey
                ; res_ty <- newFlexiTyVarTy liftedTypeKind
                ; return (mkTyConApp ioTyCon [res_ty], res_ty) }
 
@@ -2589,7 +2589,7 @@ getGhciStepIO :: TcM (LHsExpr GhcRn)
 getGhciStepIO = do
     ghciTy <- getGHCiMonad
     a_tv <- newName (mkTyVarOccFS (fsLit "a"))
-    ioTyCon <- tcLookupKnownOccTyCon ioTyConOcc
+    ioTyCon <- tcLookupKnownKeyTyCon ioTyConKey
     let ghciM   = nlHsAppTy (nlHsTyVar NotPromoted ghciTy) (nlHsTyVar NotPromoted a_tv)
         ioM     = nlHsAppTy (nlHsTyVar NotPromoted (tyConName ioTyCon)) (nlHsTyVar NotPromoted a_tv)
 
