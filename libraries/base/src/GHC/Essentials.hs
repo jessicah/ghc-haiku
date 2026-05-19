@@ -305,7 +305,7 @@ import GHC.Internal.Data.Foldable( Foldable(..), null, all )
 import GHC.Internal.Data.Traversable( Traversable, traverse )
 import GHC.Internal.Float
 import GHC.Internal.IO( seq# )
-import GHC.Internal.Control.Monad( fail, guard )
+import GHC.Internal.Control.Monad( MonadFail, fail, guard )
 import GHC.Internal.Control.Monad.Fix( mfix, loop )
 import GHC.Internal.Control.Monad.Zip( mzip )
 import GHC.Internal.Control.Arrow( arr, first, app, (|||) )
