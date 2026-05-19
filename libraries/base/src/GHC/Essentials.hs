@@ -146,7 +146,7 @@ module GHC.Essentials
 
     -- Static pointers
     , IsStatic( fromStaticPtr ), makeStatic
-    , StaticPtr, StaticPtrInfo( StaticPtrInfo )
+    , StaticPtr(..), StaticPtrInfo( StaticPtrInfo )
 
     -- Stable pointers
     , StablePtr, newStablePtr
