@@ -2246,7 +2246,7 @@ joinObjectFiles dflags o_files output_fn = do
       ldIsGnuLd = sLdIsGnuLd mySettings
       osInfo = platformOS (targetPlatform dflags)
       ld_r args cc = SysTools.runLink dflags ([
-                       SysTools.Option "-nostdlib",
+                       SysTools.Option "-nostdlib"
                      ]
                      ++ (if osInfo == OSHaiku
                          then [SysTools.Option "-r"]
