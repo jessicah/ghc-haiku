@@ -4510,6 +4510,7 @@ validHoleFitsImpliedGFlags
 default_PIC :: Platform -> [GeneralFlag]
 default_PIC platform =
   case (platformOS platform, platformArch platform) of
+    (OSHaiku, _) -> [Opt_PIC, Opt_PICExecutable]
     (OSDarwin, ArchX86_64) -> [Opt_PIC]
     (OSOpenBSD, ArchX86_64) -> [Opt_PIC] -- Due to PIE support in
                                          -- OpenBSD since 5.3 release
@@ -5514,6 +5515,9 @@ picCCOpts dflags = pieOpts ++ picOpts
   where
     picOpts =
       case platformOS (targetPlatform dflags) of
+      OSHaiku
+       | gopt Opt_PIC dflags -> ["-fPIC", "-U__PIC__", "-D__PIC__"]
+       | otherwise -> []
       OSDarwin
           -- Apple prefers to do things the other way round.
           -- PIC is on by default.
@@ -5733,6 +5737,10 @@ makeDynFlagsConsistent dflags
  | not (osElfTarget os) && gopt Opt_PIE dflags
     = loop (gopt_unset dflags Opt_PIE)
            "Position-independent only supported on ELF platforms"
+ | os == OSHaiku &&
+   not (gopt Opt_PIC dflags)
+    = loop (gopt_set dflags Opt_PIC)
+           "Enabling -fPIC as it is always on for this platform"
  | os == OSDarwin &&
    arch == ArchX86_64 &&
    not (gopt Opt_PIC dflags)

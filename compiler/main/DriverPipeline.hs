@@ -2247,10 +2247,12 @@ joinObjectFiles dflags o_files output_fn = do
       osInfo = platformOS (targetPlatform dflags)
       ld_r args cc = SysTools.runLink dflags ([
                        SysTools.Option "-nostdlib",
-                       SysTools.Option "-Wl,-r"
                      ]
+                     ++ (if osInfo == OSHaiku
+                         then [SysTools.Option "-r"]
+                         else [SysTools.Option "-Wl,-r"])
                         -- See Note [No PIE while linking] in DynFlags
-                     ++ (if sGccSupportsNoPie mySettings
+                     ++ (if sGccSupportsNoPie mySettings && osInfo /= OSHaiku
                           then [SysTools.Option "-no-pie"]
                           else [])
 

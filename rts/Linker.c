@@ -72,7 +72,7 @@
 #  include <mach-o/fat.h>
 #endif
 
-#if defined(x86_64_HOST_ARCH) && defined(darwin_HOST_OS)
+#if (defined(x86_64_HOST_ARCH) && defined(darwin_HOST_OS)) || defined(haiku_HOST_OS)
 #define ALWAYS_PIC
 #endif
 
