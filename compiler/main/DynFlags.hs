@@ -4646,6 +4646,7 @@ validHoleFitsImpliedGFlags
 default_PIC :: Platform -> [GeneralFlag]
 default_PIC platform =
   case (platformOS platform, platformArch platform) of
+    (OSHaiku, ) -> [Opt_PIC, Opt_PICExecutable]
     -- Darwin always requires PIC.  Especially on more recent macOS releases
     -- there will be a 4GB __ZEROPAGE that prevents us from using 32bit addresses
     -- while we could work around this on x86_64 (like WINE does), we won't be
@@ -5534,6 +5535,9 @@ picCCOpts dflags = pieOpts ++ picOpts
   where
     picOpts =
       case platformOS (targetPlatform dflags) of
+      OSHaiku
+       | gopt Opt_PIC dflags -> ["-fPIC", "-U__PIC__", "-D__PIC__"]
+       | otherwise -> []
       OSDarwin
           -- Apple prefers to do things the other way round.
           -- PIC is on by default.
@@ -5560,11 +5564,14 @@ picCCOpts dflags = pieOpts ++ picOpts
       -- explicit here, see #15847
        | otherwise -> ["-fno-PIC"]
 
-    pieOpts
-      | gopt Opt_PICExecutable dflags       = ["-pie"]
-        -- See Note [No PIE when linking]
-      | toolSettings_ccSupportsNoPie (toolSettings dflags) = ["-no-pie"]
-      | otherwise                           = []
+    pieOpts =
+      case platformOS (targetPlatform dflags) of
+      OSHaiku -> []
+      _
+       | gopt Opt_PICExecutable dflags       = ["-pie"]
+         -- See Note [No PIE when linking]
+       | toolSettings_ccSupportsNoPie (toolSettings dflags) = ["-no-pie"]
+       | otherwise                           = []
 
 
 {-
@@ -5742,6 +5749,10 @@ makeDynFlagsConsistent dflags
  | not (osElfTarget os) && gopt Opt_PIE dflags
     = loop (gopt_unset dflags Opt_PIE)
            "Position-independent only supported on ELF platforms"
+ | os == OSHaiku &&
+   not (gopt Opt_PIC dflags)
+    = loop (gopt_set dflags Opt_PIC)
+           "Enabling -fPIC as it is always on for this platform"
  | os == OSDarwin &&
    arch == ArchX86_64 &&
    not (gopt Opt_PIC dflags)
