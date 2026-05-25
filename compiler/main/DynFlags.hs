@@ -4646,7 +4646,7 @@ validHoleFitsImpliedGFlags
 default_PIC :: Platform -> [GeneralFlag]
 default_PIC platform =
   case (platformOS platform, platformArch platform) of
-    (OSHaiku, ) -> [Opt_PIC, Opt_PICExecutable]
+    (OSHaiku, _) -> [Opt_PIC, Opt_PICExecutable]
     -- Darwin always requires PIC.  Especially on more recent macOS releases
     -- there will be a 4GB __ZEROPAGE that prevents us from using 32bit addresses
     -- while we could work around this on x86_64 (like WINE does), we won't be
@@ -5533,8 +5533,9 @@ setOptHpcDir arg  = upd $ \ d -> d {hpcDir = arg}
 picCCOpts :: DynFlags -> [String]
 picCCOpts dflags = pieOpts ++ picOpts
   where
+    osInfo = platformOS (targetPlatform dflags)
     picOpts =
-      case platformOS (targetPlatform dflags) of
+      case osInfo of
       OSHaiku
        | gopt Opt_PIC dflags -> ["-fPIC", "-U__PIC__", "-D__PIC__"]
        | otherwise -> []

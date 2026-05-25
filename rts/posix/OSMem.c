@@ -249,6 +249,7 @@ my_mmap (void *addr, W_ size, int operation)
 # elif defined(haiku_HOST_OS)
     if (ret == (void*)-1 && errno == EFAULT) {
         ret = mmap(0, size, prot, MAP_ANON | MAP_PRIVATE, -1, 0);
+    }
 # endif
     if (ret == MAP_FAILED) {
         return NULL;
