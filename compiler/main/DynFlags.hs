@@ -5565,14 +5565,11 @@ picCCOpts dflags = pieOpts ++ picOpts
       -- explicit here, see #15847
        | otherwise -> ["-fno-PIC"]
 
-    pieOpts =
-      case platformOS (targetPlatform dflags) of
-      OSHaiku -> []
-      _
-       | gopt Opt_PICExecutable dflags       = ["-pie"]
-         -- See Note [No PIE when linking]
-       | toolSettings_ccSupportsNoPie (toolSettings dflags) = ["-no-pie"]
-       | otherwise                           = []
+    pieOpts
+      | gopt Opt_PICExecutable dflags       = ["-pie"]
+        -- See Note [No PIE when linking]
+      | toolSettings_ccSupportsNoPie (toolSettings dflags) && osInfo /= OSHaiku = ["-no-pie"]
+      | otherwise                           = []
 
 
 {-
