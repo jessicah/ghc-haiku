@@ -617,10 +617,10 @@ dnl --------------------------------------------------------------
 dnl We can't commit symlinks without breaking Windows in the default
 dnl configuration.
 AC_MSG_NOTICE([Creating links for headers shared by the RTS and compiler])
-ln -f rts/include/rts/Bytecodes.h compiler/
-ln -f rts/include/rts/storage/ClosureTypes.h compiler/
-ln -f rts/include/rts/storage/FunTypes.h compiler/
-ln -f rts/include/stg/MachRegs.h compiler/
+ln -f rts/include/rts/Bytecodes.h compiler/ || cp -f rts/include/rts/Bytecodes.h compiler/
+ln -f rts/include/rts/storage/ClosureTypes.h compiler/ || cp -f rts/include/rts/storage/ClosureTypes.h compiler/
+ln -f rts/include/rts/storage/FunTypes.h compiler/ || cp -f rts/include/rts/storage/FunTypes.h compiler/
+ln -f rts/include/stg/MachRegs.h compiler/ || cp -f rts/include/stg/MachRegs.h compiler/
 AC_MSG_NOTICE([done.])
 
 dnl ** Copy the files from the "fs" utility into the right folders.
@@ -637,12 +637,12 @@ dnl ** Copy files for ghci wrapper C utilities.
 dnl --------------------------------------------------------------
 dnl See Note [Hadrian's ghci-wrapper package] in hadrian/src/Packages.hs
 AC_MSG_NOTICE([Creating links for ghci wrapper])
-ln -f driver/utils/getLocation.c driver/ghci/
-ln -f driver/utils/getLocation.h driver/ghci/
-ln -f driver/utils/isMinTTY.c driver/ghci/
-ln -f driver/utils/isMinTTY.h driver/ghci/
-ln -f driver/utils/cwrapper.c driver/ghci/
-ln -f driver/utils/cwrapper.h driver/ghci/
+ln -f driver/utils/getLocation.c driver/ghci/ || cp -f driver/utils/getLocation.c driver/ghci/
+ln -f driver/utils/getLocation.h driver/ghci/ || cp -f driver/utils/getLocation.h driver/ghci/
+ln -f driver/utils/isMinTTY.c driver/ghci/ || cp -f driver/utils/isMinTTY.c driver/ghci/
+ln -f driver/utils/isMinTTY.h driver/ghci/ || cp -f driver/utils/isMinTTY.h driver/ghci/
+ln -f driver/utils/cwrapper.c driver/ghci/ || cp -f driver/utils/cwrapper.c driver/ghci/
+ln -f driver/utils/cwrapper.h driver/ghci/ || cp -f driver/utils/cwrapper.h driver/ghci/
 AC_MSG_NOTICE([done.])
 
 dnl --------------------------------------------------------------
