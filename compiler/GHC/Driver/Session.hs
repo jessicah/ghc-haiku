@@ -4673,7 +4673,8 @@ pieCCLDOpts dflags
         -- See Note [No PIE when linking]
       | toolSettings_ccSupportsNoPie (toolSettings dflags) && osInfo /= OSHaiku = ["-no-pie"]
       | otherwise                           = []
-
+  where
+    osInfo = platformOS (targetPlatform dflags)
 
 {-
 Note [No PIE when linking]
