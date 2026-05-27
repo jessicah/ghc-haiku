@@ -18,7 +18,7 @@ unknown
 #endif
 EOF
         AC_MSG_CHECKING([C++ standard library flavour])
-        if ! "$CXX" -E actest.cpp -o actest.out; then
+        if ! $CXX -E actest.cpp -o actest.out; then
             rm -f actest.cpp actest.out
             AC_MSG_ERROR([Failed to compile test program])
         fi
@@ -46,7 +46,7 @@ int main(int argc, char** argv) {
     return 0;
 }
 EOF
-        if ! "$CXX" -c actest.cpp; then
+        if ! $CXX -c actest.cpp; then
             AC_MSG_ERROR([Failed to compile test object])
         fi
 
@@ -55,7 +55,7 @@ EOF
             AC_MSG_CHECKING([for linkage against '${3}'])
             if "$CC" -o actest actest.o ${1} 2>/dev/null; then
                 CXX_STD_LIB_LIBS="${3}"
-                p="`"$CXX" --print-file-name ${2}`"
+                p="`$CXX --print-file-name ${2}`"
                 d="`dirname "$p"`"
                 dnl On some platforms (e.g. Windows) the C++ standard library
                 dnl can be found in the system search path. In this case $CXX
